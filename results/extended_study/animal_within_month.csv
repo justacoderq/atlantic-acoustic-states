@@ -1,0 +1,6 @@
+species,n_days,present_days,month_blocks,within_month_spearman
+fin_whale,568,228,20,0.02856645564425483
+humpback_whale,592,314,20,0.016538758062290753
+minke_whale,606,125,21,-0.08571798933117315
+north_atlantic_right_whale,239,49,8,-0.05222592052942285
+sei_whale,370,97,13,-0.09121441230109584

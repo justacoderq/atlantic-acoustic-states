@@ -40,6 +40,27 @@ Tool: Claude Code (Claude Sonnet 5.5).
 Team members should continue updating this file to identify AI assistance and
 the code, analysis, or writing it affected.
 
+## 2026-12-01: Extended experiments and working drafts
+
+Tool: Codex (OpenAI). Prachi reported that Professor Phillips approved AI use
+for the whole project. Codex implemented and ran exploratory representation,
+clustering, temporal sensitivity, weekly-window and post-hoc context analyses;
+created tables and figures; and drafted report and poster outlines. The team
+should review the analyses, record individual contributions and verify final
+claims. The course assignment's written AI-disclosure requirement should still
+be addressed in the final report appendix.
+
+Follow-up: Codex implemented deployment-month joint regression, deployment
+bootstrap and leave-one-deployment-out checks, temporal-shift and adjacent-day
+comparisons, external coverage sensitivity, documented animal-gap exclusions,
+and candidate-count-matched deployment-neighbor comparisons. The team should
+review their assumptions and results before reporting them.
+
+Additional follow-up: Codex implemented season-matched deployment comparisons
+and a chronological linear/nonlinear context-model comparison, checked NOAA
+product metadata, and revised the report and poster narrative. The held-out
+model target uses the full acoustic archive; it is not a prospective forecast.
+
 ## 2026-11-10: Distance-first project revision (Prachi Aswani)
 
 Tool: Codex (OpenAI).

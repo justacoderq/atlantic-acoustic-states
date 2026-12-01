@@ -1,0 +1,2 @@
+n_days,n_deployments,mean_same_minus_cross,bootstrap_low,bootstrap_high,season_window_days,minimum_per_pool
+1101,18,-0.017004272292103922,-0.027612254635432272,-0.005143966096043838,30,5
