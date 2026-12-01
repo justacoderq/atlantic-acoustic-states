@@ -1,0 +1,19 @@
+# Season matching, held-out models, and measurement evidence
+
+Reproduce the numerical results with `python -m scripts.run_additional_validation` after the distance-first and extended-study outputs exist.
+
+## Season-matched deployment comparison
+
+For each of 1,101 complete days, compare the nearest eligible shape match within the same deployment against the average nearest match from 100 random, equally sized cross-deployment candidate samples. Both candidate pools are restricted to at least 14 days' separation and within 30 days on a circular day-of-year scale; at least five candidates per pool are required. The mean within-minus-cross distance is -0.0170, with a 95% deployment-bootstrap interval [-0.0276, -0.0051] (1,000 resamples; 18 deployments). Within-deployment matches are slightly closer under this design. This does not identify a calibration effect: within-deployment matches are generally closer in absolute time, and weather, year and local autocorrelation remain uncontrolled. Leap-year day-of-year differences and candidate-sampling choices are additional approximations.
+
+## Chronological model comparison
+
+Using days with at least 20 observations for all three context variables, fit the training mean, linear ridge regression and a fixed-parameter histogram gradient-boosted model on 642 days through 2020 and evaluate on 329 days in 2021. Input variables are wind speed, wave height and mean ship minutes. No test-period labels were used to tune the specified models. Test MAE / R² were 0.141 / -0.001 for the training mean, 0.100 / 0.509 for ridge, and 0.100 / 0.534 for the nonlinear model. R² is descriptive test-sample R²; the dummy model predicts the training mean.
+
+**Important limitation:** isolation scores and their scaling/nearest-neighbor reference were computed using the complete 2018–2021 acoustic data, including the test period. Therefore this tests whether later-period context relates to an already computed transductive score; it is not a leakage-free forecast of future acoustic isolation and does not establish causality. One chronological split and an untuned nonlinear model do not establish that nonlinear modeling is superior. A genuinely prospective evaluation would fit preprocessing and define each test day's neighbors only against an earlier reference archive, then repeat across rolling time splits.
+
+## Independent source and calibration review
+
+NOAA's [SB01_01 dolphin product metadata](https://data.noaa.gov/metaview/page?header=none&view=getDataView&xml=NOAA%2Fnmfs%2Fswfsc%2Ferd%2Ferddap%2F%2Fiso%2Fxml%2FnoaaSanctSound_SB01_01_dolphins_1h_iso19115.xml) describes detection thresholds derived from an SB01 subsample. The local NetCDF metadata lists a SoundTrap ST300 and documented gaps. These are product-method and provenance checks, not an independent confusion matrix for the project sample. The local comparison of the CSV with the NetCDF verifies data transformation consistency, not detector sensitivity or specificity.
+
+NOAA's [SB01_18 acoustic product record](https://catalog.data.gov/dataset/one-third-octave-band-sound-pressure-levels-at-1-hertz-and-1-hour-resolution-recorded-a-18-b062d) identifies the 33 band centers and describes each hourly band level as a median from at least 1,800 one-second values, converted to dB re 1 µPa. It corroborates the product format for that deployment but does not provide a per-deployment calibration certificate in the inspected record. This is not an independent verification of all 18 recorders' calibration or of all local values. The local inputs lack a reference-labeled audio sample, detector confusion matrices, calibration certificates and raw recordings; quantitative accuracy or calibration verification cannot be completed from them. Obtain those records from the data providers or an independently labeled sample before making such claims.

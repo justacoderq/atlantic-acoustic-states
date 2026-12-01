@@ -1,0 +1,2 @@
+model,input,n_days,dimensions,level_nearest_agreement,broadband_euclidean_nearest_agreement
+amazon/chronos-bolt-tiny,24 hourly arithmetic mean band levels,1101,256,0.025431425976385105,0.051771117166212535

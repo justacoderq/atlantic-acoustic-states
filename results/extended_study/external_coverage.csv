@@ -1,0 +1,4 @@
+variable,days_ge_20_hours,days_24_hours,total_complete_acoustic_days
+WSPD,1068,920,1101
+WVHT_44098,991,951,1101
+ship_minutes_mean,1101,1101,1101
