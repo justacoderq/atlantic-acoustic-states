@@ -29,8 +29,18 @@ class DailyWindows:
     raw_matrices: np.ndarray
 
 
-def build_complete_daily_windows(observations: pd.DataFrame, spectrum: pd.DataFrame) -> DailyWindows:
-    """Create 24-hour acoustic objects without crossing gaps or deployments."""
+def build_complete_daily_windows(
+    observations: pd.DataFrame,
+    spectrum: pd.DataFrame,
+    *,
+    scaler_fit_mask: np.ndarray | None = None,
+) -> DailyWindows:
+    """Create 24-hour acoustic objects without crossing gaps or deployments.
+
+    ``scaler_fit_mask`` selects the hourly rows used to fit the band
+    standardization (default: all observed hours). A forward-looking analysis
+    passes only hours before a cutoff, so later data cannot change the scale.
+    """
     if len(observations) != len(spectrum):
         raise ValueError("Observations and spectrum must be row-aligned.")
     data = observations[["time", "deployment"]].copy()
@@ -56,13 +66,17 @@ def build_complete_daily_windows(observations: pd.DataFrame, spectrum: pd.DataFr
             "deployment": [deployment for _, deployment, _ in accepted],
         }
     )
-    # Standardize each acoustic band over observed hours, then retain the 24 h order.
-    level_hours = StandardScaler().fit_transform(spectrum.to_numpy(float))
+    values = spectrum.to_numpy(float)
+    fit_rows = np.ones(len(values), dtype=bool) if scaler_fit_mask is None else np.asarray(scaler_fit_mask, dtype=bool)
+    if fit_rows.shape != (len(values),) or not fit_rows.any():
+        raise ValueError("scaler_fit_mask must select at least one row of the spectrum.")
+    # Standardize each acoustic band over the fitting hours, then retain the 24 h order.
+    level_hours = StandardScaler().fit(values[fit_rows]).transform(values)
     level_vectors = np.stack([level_hours[index].ravel() for _, _, index in accepted])
     # Remove the hourly broadband level before standardizing frequency-shape values.
-    shape_hours = spectrum.to_numpy(float)
-    shape_hours = shape_hours - shape_hours.mean(axis=1, keepdims=True)
-    shape_hours = StandardScaler().fit_transform(shape_hours)
+    # The subtraction uses only that hour's own bands, so only the scaler can leak.
+    shape_hours = values - values.mean(axis=1, keepdims=True)
+    shape_hours = StandardScaler().fit(shape_hours[fit_rows]).transform(shape_hours)
     shape_vectors = np.stack([shape_hours[index].ravel() for _, _, index in accepted])
     return DailyWindows(metadata, level_vectors, shape_vectors, matrices)
 

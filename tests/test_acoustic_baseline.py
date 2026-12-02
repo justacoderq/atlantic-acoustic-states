@@ -233,3 +233,34 @@ def test_daily_similarity_excludes_partial_days_and_shape_removes_loudness():
     shape = daily_distance_matrix(windows.shape_vectors)
     assert level[0, 1] > 0
     assert shape[0, 1] < 1e-10
+
+
+def test_forward_scores_ignore_data_after_the_cutoff():
+    """Changing any hour on or after the cutoff (other than the scored day) must not move a forward score."""
+    from src.forward_validation import day_numbers, isolation_scores
+
+    rng = np.random.default_rng(0)
+    times = pd.date_range("2020-01-01", periods=24 * 60, freq="h", tz="UTC")
+    observations = pd.DataFrame({"time": times, "deployment": ["A"] * len(times)})
+    spectrum = pd.DataFrame(rng.normal(size=(len(times), 4)), columns=[f"sound_{f}Hz" for f in (10, 100, 1000, 10000)])
+    cutoff = pd.Timestamp("2020-02-15", tz="UTC")
+    scored_day = pd.Timestamp("2020-02-20", tz="UTC")
+
+    def forward_score(frame: pd.DataFrame) -> float:
+        windows = build_complete_daily_windows(observations, frame, scaler_fit_mask=np.asarray(times < cutoff))
+        dates = pd.to_datetime(windows.metadata["date"], utc=True)
+        days = day_numbers(dates)
+        source = np.flatnonzero((dates == scored_day).to_numpy())
+        scores = isolation_scores(windows.shape_vectors, days, source, (dates < cutoff).to_numpy(), k=3)
+        return float(scores["isolation"].iloc[0])
+
+    baseline = forward_score(spectrum)
+    future = np.asarray((times >= cutoff) & (times.floor("D") != scored_day))
+    changed = spectrum.copy()
+    changed.loc[future] = changed.loc[future] * 5 + 40  # large drift in level and shape after the cutoff
+    assert np.isfinite(baseline)
+    assert forward_score(changed) == pytest.approx(baseline)
+    # Sanity: changing data before the cutoff does move the score.
+    earlier = changed.copy()
+    earlier.loc[np.asarray(times < cutoff)] *= 3
+    assert forward_score(earlier) != pytest.approx(baseline)
