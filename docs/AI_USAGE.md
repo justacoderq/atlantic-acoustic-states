@@ -93,3 +93,17 @@ Tool: Claude Code (Claude Opus 5.5).
   `scripts/build_animal_tables.py`, `docs/ANIMAL_AUDIT.md`,
   `notebooks/gmm_states.ipynb`, and their generated outputs. The exploratory
   GMM result still requires team review before it supports a final conclusion.
+
+## 2026-12-01: Forward-looking validation (Jacob Erard)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+- **What AI did:** implemented `src/forward_validation.py`,
+  `scripts/run_forward_validation.py`, the `scaler_fit_mask` option in
+  `src/daily_similarity.py`, and a unit test; ran the analysis; drafted
+  `docs/FORWARD_VALIDATION.md` and its figures.
+- **What I did:** took the task from the team's request, chose to separate
+  the two sources of hindsight (future neighbours and future scaling), and am
+  responsible for reviewing the results and deciding which claims go in the
+  report.
+- **What it affected:** the files above and `results/forward_validation/`.

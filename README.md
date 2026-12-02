@@ -121,6 +121,17 @@ See [docs/DISTANCE_FIRST_PROJECT.md](docs/DISTANCE_FIRST_PROJECT.md). PCA,
 K-means, and GMM remain baselines; vessel, weather, and animal observations
 are used only after acoustic patterns are found.
 
+## Forward-looking validation
+
+Check whether the unusual-day rankings hold when each day is scored using
+only data recorded before it:
+
+```powershell
+python -m scripts.run_forward_validation
+```
+
+See [docs/FORWARD_VALIDATION.md](docs/FORWARD_VALIDATION.md).
+
 ## AI-use record
 
 AI assistance used for repository setup and data-inventory documentation is
