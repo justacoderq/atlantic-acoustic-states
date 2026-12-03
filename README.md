@@ -121,6 +121,19 @@ See [docs/DISTANCE_FIRST_PROJECT.md](docs/DISTANCE_FIRST_PROJECT.md). PCA,
 K-means, and GMM remain baselines; vessel, weather, and animal observations
 are used only after acoustic patterns are found.
 
+## Original audio and quality records
+
+Targeted NOAA SanctSound recordings, quality flags and calibration sheets for
+selected example days, plus a check that `all.csv` matches the raw audio. Short
+listening clips are in `data/audio_samples/clips/`; full recordings are
+downloaded (not committed) with:
+
+```powershell
+python -m scripts.run_audio_samples --download
+```
+
+See [docs/AUDIO_SAMPLES.md](docs/AUDIO_SAMPLES.md).
+
 ## AI-use record
 
 AI assistance used for repository setup and data-inventory documentation is
