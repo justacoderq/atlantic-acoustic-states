@@ -15,6 +15,7 @@ download method before making a more specific provenance claim.
 | Hourly one-third-octave sound levels | https://coastwatch.pfeg.noaa.gov/erddap/griddap/noaaSanctSound_SB01_13_TOL_1h.graph | The acoustic CSV contains `noaaSanctSound_SB01_*_TOL_1h.csv` source-file values and 33 frequency bands. The exact download request is not recorded. |
 | Humpback-whale presence example | https://coastwatch.pfeg.noaa.gov/erddap/griddap/noaaSanctSound_SB01_01_humpbackwhale_1d.html | A matching daily NetCDF filename exists in the extracted animal raw directory. Exact download steps are not recorded. |
 | Vessel-detection example | https://coastwatch.pfeg.noaa.gov/erddap/griddap/noaaSanctSound_SB01_18_ships.html | Hourly vessel observations are present in `ships_hourly.csv`; this particular product URL is an example, not independently verified as the source for every row. |
+| SanctSound raw passive acoustic data (SB01 audio) | https://doi.org/10.25921/saca-sp25 ; files at `gs://noaa-passive-bioacoustic/sanctsound/audio/sb01/` | Verified 2026-12-03 for four selected 4-hour FLAC files; exact URLs, checksums and quality flags in `data/audio_samples/MANIFEST.csv` and `docs/AUDIO_SAMPLES.md`. |
 | NOAA National Data Buoy Center | https://www.ndbc.noaa.gov/ | Organization-level reference for weather/ocean observations. Exact station data request is not recorded. |
 | NDBC Station 44098 | https://www.ndbc.noaa.gov/station_page.php?station=44098 | Weather table includes wave fields suffixed `_44098`; the exact extraction method and variable units still need to be recorded. |
 

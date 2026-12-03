@@ -93,3 +93,18 @@ Tool: Claude Code (Claude Opus 5.5).
   `scripts/build_animal_tables.py`, `docs/ANIMAL_AUDIT.md`,
   `notebooks/gmm_states.ipynb`, and their generated outputs. The exploratory
   GMM result still requires team review before it supports a final conclusion.
+
+## 2026-12-03: Original audio and quality records (Jacob Erard)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+- **What AI did:** located the SanctSound SB01 audio, metadata and calibration
+  files in NOAA's public archive; wrote `scripts/run_audio_samples.py` to
+  download targeted files, record provenance, extract clips and recompute
+  calibrated band levels; ran it; drafted `docs/AUDIO_SAMPLES.md`.
+- **What I did:** took the task from the team's request, chose which example
+  days and hours to download, and am responsible for reviewing the results and
+  deciding what goes in the report.
+- **What it affected:** the files above, `data/audio_samples/`,
+  `results/audio_samples/`, `requirements.txt` (adds `soundfile`) and
+  `.gitignore` (ignores `data/raw/audio/`).

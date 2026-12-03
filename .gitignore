@@ -3,3 +3,6 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Full NOAA recordings (hundreds of MB each); fetch with scripts/run_audio_samples.py --download
+data/raw/audio/
