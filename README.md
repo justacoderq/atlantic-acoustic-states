@@ -134,6 +134,11 @@ python -m scripts.run_audio_samples --download
 
 See [docs/AUDIO_SAMPLES.md](docs/AUDIO_SAMPLES.md).
 
+The follow-up on the strongest 400 Hz-band events (recorder 67678214, compared
+with the second site SB02 at the same time) runs with
+`python -m scripts.run_400hz_investigation --download`; see
+[docs/AUDIO_400HZ.md](docs/AUDIO_400HZ.md).
+
 ## AI-use record
 
 AI assistance used for repository setup and data-inventory documentation is

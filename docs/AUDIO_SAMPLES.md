@@ -124,16 +124,18 @@ band, one shared colour scale).
 - **2020-10-02, 01:30–03:00 UTC:** strong low-frequency sound (13–40 Hz,
   up to 106 dB re 1 µPa at 20 Hz in a single minute) that stops abruptly
   around 03:00. This matches the low-frequency bursts in the motif validation report.
-- **2020-10-02, 05:28–09:21 UTC:** short pulses concentrated in the 400 Hz
-  band, recurring for hours. 67 of 240 minutes have 400 Hz levels at least
+- **2020-10-02, 05:28–09:21 UTC:** intermittent strong energy in the 400 Hz
+  band, recurring for hours (minute resolution; at 1-second resolution the
+  400 Hz events we examined later are steady narrowband tones, see
+  [AUDIO_400HZ.md](AUDIO_400HZ.md)). 67 of 240 minutes have 400 Hz levels at least
   10 dB above that band's median for the file, peaking at 110 dB re 1 µPa,
   the loudest minute in any of the four files. There is also a broadband
   event around 09:00.
 
-We do not attribute these sounds to a source. The pulses are regular enough
-that an instrument or a vessel's equipment is plausible, but so are other
-explanations. The day is in a quality-"Unverified" deployment, and nothing
-independent identifies the source.
+We do not attribute these sounds to a source. The day is in a
+quality-"Unverified" deployment, and nothing independent identifies the
+source. Follow-up on the 400 Hz events, including a second site, is in
+[AUDIO_400HZ.md](AUDIO_400HZ.md).
 
 ## Listening clips
 
@@ -146,7 +148,7 @@ Seven 60-second clips (FLAC, 48 kHz, 9.7 MB in total) are in
 | `P1-b_..._20211127T143000Z` / `T163000Z` | Motif day 2021-11-27: same times |
 | `U1-early_..._20201002T013115Z` | 2020-10-02: strongest low-frequency (<40 Hz) minute, hours 1–3 |
 | `U1-early_..._20201002T040715Z` | 2020-10-02: quietest minute in that file, for contrast |
-| `U1-late_..._20201002T080915Z` | 2020-10-02: strongest <40 Hz minute in hours 7–8; also contains a 400 Hz pulse (21 dB above that band's median) |
+| `U1-late_..._20201002T080915Z` | 2020-10-02: strongest <40 Hz minute in hours 7–8; also contains a strong 400 Hz minute (21 dB above that band's median) |
 
 Use headphones. Much of the low-frequency energy is near or below the limit of
 human hearing, so laptop speakers will miss it.

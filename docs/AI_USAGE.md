@@ -108,3 +108,18 @@ Tool: Claude Code (Claude Opus 5.5).
 - **What it affected:** the files above, `data/audio_samples/`,
   `results/audio_samples/`, `requirements.txt` (adds `soundfile`) and
   `.gitignore` (ignores `data/raw/audio/`).
+
+## 2026-12-08: 400 Hz events and recorder 67678214 (Jacob Erard)
+
+Tool: Claude Code (Claude Opus 5.5).
+
+- **What AI did:** reconstructed the 400 Hz-band contrast measure, located and
+  downloaded the SB01 and concurrent SB02 audio for seven event hours, checked
+  every deployment's calibration and metadata records, wrote
+  `scripts/run_400hz_investigation.py`, and drafted `docs/AUDIO_400HZ.md`.
+- **What I did:** took the task from Prachi's request, agreed the event and
+  comparison hours, and am responsible for reviewing the results and deciding
+  what goes in the report and poster.
+- **What it affected:** the files above, `results/audio_400hz/`,
+  `data/audio_samples/clips_400hz/`, and the wording on 400 Hz events in
+  `docs/AUDIO_SAMPLES.md`.
