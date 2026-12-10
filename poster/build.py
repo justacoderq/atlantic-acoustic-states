@@ -25,16 +25,6 @@ LAYOUTS = {
         flow=(856, 164),
         story=(70, 1708, 560), tone=(905, 1614), sub=(1535, 1640), spec=(850, 1808), spec_note=(600, 2103, 1350),
     ),
-    # wave styling on dive's columns and gutters, pushed down to clear the waves and the footer bar
-    'wave_dive': dict(
-        sea_top=504,
-        boxes={1: (80, 520, 880, 512), 2: (1024, 520, 960, 512), 3: (2048, 520, 1328, 512),
-               4: (80, 1088, 880, 486), 5: (1024, 1088, 960, 486), 6: (2048, 1088, 1328, 486),
-               8: (2048, 1630, 632, 574), 9: (2744, 1630, 632, 574)},
-        pink=(1, 5, 7),
-        flow=(816, 150),
-        story=(80, 1736, 520), tone=(930, 1640), sub=(1570, 1655), spec=(895, 1838), spec_note=(600, 2136, 1384),
-    ),
     'dive': dict(
         sea_top=432,
         boxes={1: (80, 476, 880, 524), 2: (1024, 476, 960, 524), 3: (2048, 476, 1328, 524),
@@ -72,7 +62,7 @@ def img(name, cx, cy, size):
 
 def page(t):
     name = t['layout']
-    wave = name.startswith('wave')  # wave styling; 'wave_dive' has the dive's box shapes
+    wave = name == 'wave'
     L = LAYOUTS[name]
     charts = '../../charts/' + plots.ensure(t).name
     sizes = plots.SIZES[name]
@@ -169,7 +159,7 @@ def page(t):
     else:
         behind.append('<circle cx="770" cy="1850" r="150" fill="url(#lure)"/>' + img('krillion-gold', 760, 1870, 340))
         top7 = L['boxes'][8][1]
-        b7 = (f'<div class="s7">\n<b class="num {"pink" if 7 in L["pink"] else "gold"}" style="left:80px;top:{top7+8}px">07</b>'
+        b7 = (f'<div class="s7">\n<b class="num gold" style="left:80px;top:{top7+8}px">07</b>'
               f'<h2 class="h7" style="left:180px;top:{top7+3}px">{T.H7}</h2>\n' + story)
     if t['sky'] == 'day':  # second shrimp jumping out of the splash drawn by sky.py
         behind.insert(0, f'<g transform="rotate(-24 2050 255)">{img("krillion-gold", 2050, 255, 340)}</g>')
@@ -190,8 +180,7 @@ def page(t):
 
     # every string in the theme is also a CSS variable
     variables = ';'.join(f'--{k}:{v}' for k, v in t.items() if isinstance(v, str) and k != 'css')
-    sheets = ['base', 'wave', 'wave_dive'] if name == 'wave_dive' else ['base', name]
-    css = ''.join((ROOT / f'layouts/{s}.css').read_text() for s in sheets) + t.get('css', '')
+    css = ''.join((ROOT / f'layouts/{s}.css').read_text() for s in ('base', name)) + t.get('css', '')
     stops = ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in zip(('0', '.4' if wave else '.35', '1'), t['sea']))
 
     return f'''<!doctype html><meta charset="utf-8"><title>{T.TITLE}</title>

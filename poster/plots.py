@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'assets/chart_data.npz'
 SIZES = {  # poster CSS px
     'wave': dict(heat=(1356, 262), vessel=(1356, 392), rare=(638, 196)),
-    'wave_dive': dict(heat=(1264, 246), vessel=(1264, 354), rare=(568, 180)),
     'dive': dict(heat=(1264, 250), vessel=(1264, 360), rare=(568, 190)),
 }
 # colors of the curves in assets/spectrum_curves.png: SB01, SB02, tone marker
@@ -32,7 +31,7 @@ def rgb(color):
 def colors(t):
     c = {k: t[k] for k in ('ink', 'axis', 'gold', 'marker', 'sb01', 'sb02')}
     # wave draws weekdays in the SB02 color, dive in the SB01 color
-    c['weekday'], c['weekend'] = (t['sb02'], t['sb01']) if t['layout'].startswith('wave') else (t['sb01'], t['sb02'])
+    c['weekday'], c['weekend'] = (t['sb02'], t['sb01']) if t['layout'] == 'wave' else (t['sb01'], t['sb02'])
     return c
 
 

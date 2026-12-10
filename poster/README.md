@@ -10,16 +10,6 @@
 
 ![Krillion White Tide](previews/krillion_white_tide.png)
 
-## Krillion Deep Tide Dive
-`themes/krillion_deep_tide_dive.py`
-
-![Krillion Deep Tide Dive](previews/krillion_deep_tide_dive.png)
-
-## Krillion White Tide Dive
-`themes/krillion_white_tide_dive.py`
-
-![Krillion White Tide Dive](previews/krillion_white_tide_dive.png)
-
 ## Working on a design (point your agent at this folder)
 
 ```sh
@@ -33,7 +23,7 @@ Output goes to `build/<name>/poster.pdf` and `preview.png` (gitignored).
 |---|---|
 | Words and numbers (every design) | `content.py` |
 | One design's colors, header art, small CSS tweaks | `themes/<name>.py` |
-| Styling shared by a layout | `layouts/wave.css`, `layouts/wave_dive.css`, `layouts/dive.css`, `layouts/base.css` |
+| Styling shared by a layout | `layouts/wave.css`, `layouts/dive.css`, `layouts/base.css` |
 | Box positions and page structure | `build.py` |
 | Header art | `sky.py` |
 | Charts | `plots.py` |
@@ -53,12 +43,12 @@ Output goes to `build/<name>/poster.pdf` and `preview.png` (gitignored).
 ## Make a new design
 
 1. `cp poster/themes/krillion_deep_tide.py poster/themes/my_design.py`
-2. Change its colors. `layout` is `wave`, `wave_dive` (wave styling, dive box shapes) or `dive`; `sky` is `day` or
+2. Change its colors. `layout` is `wave` or `dive`; `sky` is `day` or
    `harbor`. For a `dive` design, copy `krillion_dive.py` instead, since it uses a few different color names.
 3. `sh poster/make.sh my_design` and look at `poster/build/my_design/preview.png`.
 
 For a variation on an existing design, import it and override only what differs, as
-`themes/krillion_deep_tide_dive.py` does. To show it here, copy its preview.png to `previews/my_design.png` and add
+`themes/krillion_white_tide.py` does. To show it here, copy its preview.png to `previews/my_design.png` and add
 a heading above.
 
 ## Rules we already decided (tell your agent to keep these)

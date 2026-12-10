@@ -1,6 +1,6 @@
 """Krillion Deep Tide: day sky, navy boxes, a fade into deep water, and section 07 open on it."""
 theme = dict(
-    layout='wave',  # box arrangement: 'wave', 'wave_dive' or 'dive' (see LAYOUTS in build.py)
+    layout='wave',  # box arrangement: 'wave' or 'dive' (see LAYOUTS in build.py)
     sky='day',      # header art: 'day' or 'harbor' (see sky.py)
 
     # first sea stop matches the front wave drawn by sky.py, so there is no seam

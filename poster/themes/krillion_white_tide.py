@@ -2,7 +2,7 @@
 from themes.krillion_deep_tide import theme as deep
 
 # section 07 sits on the dark water, so it keeps Deep Tide's text colors
-s07 = '.box[style*="width:1932px"],.s7,.story,.sub,.sub~div,.sub~.cap'
+s07 = '.box[style*="width:1932px"],.story,.sub,.sub~div,.sub~.cap'
 colors = ';'.join(f'--{k}:{deep[k]}' for k in ('ink', 'muted', 'strong', 'strong_p', 'strong_v', 'tone_drop'))
 
 theme = {**deep,
@@ -17,5 +17,10 @@ theme = {**deep,
     # section titles match their number circle, a shade darker for print
     'css': 'h2{--h:#0980ab} .num.pink+h2{--h:#d42863} .num+h2{color:var(--h);-webkit-text-stroke-color:var(--h)}'
            + deep['css'] + f'{s07},.tone{{{colors}}}{s07}{{color:var(--ink)}}'
-           '.box[style*="width:1932px"] .num+h2,.s7 .num+h2{--h:var(--strong_p)}',
+           # light blue band behind each section title; the box's rounded corners clip it
+           '.box{background:linear-gradient(#def1fa 96px,#fff 0)}.box.two{background:linear-gradient(#def1fa 109px,#fff 0)}.two h2,.two .num{translate:0 -4px}'
+           # gold marks the outlier: bright yellow on the dark water
+           '.box[style*="width:1932px"] .num{background:#ffd23f;color:#0f1d34}'
+           '.box[style*="width:1932px"] .num+h2{--h:#ffd23f}'
+           '.story strong.lead{color:#ffd23f}.tone{text-shadow:10px 10px 0 var(--tone_drop)}',
 }
