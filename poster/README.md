@@ -15,6 +15,11 @@
 
 ![Krillion Deep Tide](previews/krillion_deep_tide.png)
 
+## Krillion White Tide
+`themes/krillion_white_tide.py`
+
+![Krillion White Tide](previews/krillion_white_tide.png)
+
 ## Working on a design (point your agent at this folder)
 
 ```sh

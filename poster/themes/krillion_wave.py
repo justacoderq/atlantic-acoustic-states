@@ -15,4 +15,6 @@ theme = dict(
     bars=('#e8346f', '#19aeda', '#8a5fd6'),
     # charts (changing these, or ink, redraws them: needs matplotlib)
     sb01='#0b93c4', sb02='#e8346f', gold='#a86c00', axis='#5d7288', marker='#0f1d34',
+    # section titles match their number circle, a shade darker for print
+    css='h2{--h:#0980ab} .num.pink+h2{--h:#d42863} .num+h2{color:var(--h);-webkit-text-stroke-color:var(--h)}',
 )

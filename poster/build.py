@@ -125,18 +125,19 @@ def page(t):
 
     # 07: spectrum plot. The curve image is a 2234 x 824 source px crop.
     PW, PH, left = 970, 212, 118
+    s = t.get('s7', t)  # section 07's colors, if it sits on a different background than the boxes
     sx, sy = PW / 2234, PH / 824
     X = lambda f: left + ((398 + (f - 360) * 22.35) - 178) * sx
     Y = lambda d: 6 + ((78 - d * 13.76) - 10) * sy
-    spec = [f'<svg width="1100" height="300" viewBox="0 0 1100 300" font-family="Atk" fill="{t["ink"]}" font-size="28" style="display:block">']
+    spec = [f'<svg width="1100" height="300" viewBox="0 0 1100 300" font-family="Atk" fill="{s["ink"]}" font-size="28" style="display:block">']
     for d in (0, -20, -40):
-        spec.append(f'<path d="M{left} {Y(d):.0f}H{left+PW}" stroke="{t["axis"]}" opacity=".25" stroke-width="2"/><text x="{left-10}" y="{Y(d)+10:.0f}" text-anchor="end">{d}</text>')
+        spec.append(f'<path d="M{left} {Y(d):.0f}H{left+PW}" stroke="{s["axis"]}" opacity=".25" stroke-width="2"/><text x="{left-10}" y="{Y(d)+10:.0f}" text-anchor="end">{d}</text>')
     for f in (360, 380, 400, 420, 440):
         spec.append(f'<text x="{X(f):.0f}" y="250" text-anchor="middle">{f}</text>')
-    spec.append(f'<image href="{charts}/spectrum.png" x="{left}" y="6" width="{PW}" height="{PH}" preserveAspectRatio="none"/>')
-    spec.append(f'<path d="M{left} 6V{6+PH}H{left+PW}" fill="none" stroke="{t["axis"]}" stroke-width="3"/>')
-    spec.append(f'<text x="{X(402)-22:.0f}" y="40" text-anchor="end" font-size="28" fill="{t["gold"]}">{T.TONE}</text>')
-    spec.append(f'<g font-size="28"><rect x="140" y="38" width="50" height="10" fill="{t["sb01"]}"/><text x="202" y="56">{T.SITES[0]}</text><rect x="330" y="38" width="50" height="10" fill="{t["sb02"]}"/><text x="392" y="56">{T.SITES[1]}</text></g>')
+    spec.append(f'<image href="../../charts/{plots.ensure(s).name}/spectrum.png" x="{left}" y="6" width="{PW}" height="{PH}" preserveAspectRatio="none"/>')
+    spec.append(f'<path d="M{left} 6V{6+PH}H{left+PW}" fill="none" stroke="{s["axis"]}" stroke-width="3"/>')
+    spec.append(f'<text x="{X(402)-22:.0f}" y="40" text-anchor="end" font-size="28" fill="{s["gold"]}">{T.TONE}</text>')
+    spec.append(f'<g font-size="28"><rect x="140" y="38" width="50" height="10" fill="{s["sb01"]}"/><text x="202" y="56">{T.SITES[0]}</text><rect x="330" y="38" width="50" height="10" fill="{s["sb02"]}"/><text x="392" y="56">{T.SITES[1]}</text></g>')
     spec.append(f'<text x="{left+PW/2}" y="286" text-anchor="middle">{T.SPEC_X}</text><g text-anchor="middle" font-size="26"><text transform="translate(24,122) rotate(-90)">{T.SPEC_Y[0]}</text><text transform="translate(52,122) rotate(-90)">{T.SPEC_Y[1]}</text></g></svg>')
 
     (x, y, w), (tx, ty), (ux, uy), (px, py), (nx, ny, nw) = L['story'], L['tone'], L['sub'], L['spec'], L['spec_note']
