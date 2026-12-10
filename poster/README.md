@@ -10,20 +10,10 @@
 
 ![Krillion Deep Wave](previews/krillion_wave_dark.png)
 
-## Krillion Night Wave
-`themes/krillion_night_wave.py`
+## Krillion Deep Tide
+`themes/krillion_deep_tide.py`
 
-![Krillion Night Wave](previews/krillion_night_wave.png)
-
-## Krillion Dive White
-`themes/krillion_dive_white.py`
-
-![Krillion Dive White](previews/krillion_dive_white.png)
-
-## Krillion Dive
-`themes/krillion_dive.py`
-
-![Krillion Dive](previews/krillion_dive.png)
+![Krillion Deep Tide](previews/krillion_deep_tide.png)
 
 ## Working on a design (point your agent at this folder)
 
@@ -77,3 +67,20 @@ a heading above.
 - Keep the footer credit for the Krillion pixel art.
 
 Known weak spot: the two heatmaps in section 03 look squashed.
+
+## Previous iterations
+
+### Krillion Night Wave
+`themes/krillion_night_wave.py`
+
+![Krillion Night Wave](previews/krillion_night_wave.png)
+
+### Krillion Dive White
+`themes/krillion_dive_white.py`
+
+![Krillion Dive White](previews/krillion_dive_white.png)
+
+### Krillion Dive
+`themes/krillion_dive.py`
+
+![Krillion Dive](previews/krillion_dive.png)
