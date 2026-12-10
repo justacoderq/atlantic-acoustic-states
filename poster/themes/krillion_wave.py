@@ -4,7 +4,7 @@ theme = dict(
     sky='day',      # header art: 'day', 'night' or 'harbor' (see sky.py)
 
     # page
-    page='#0b3d5f', sea=('#11678f', '#0d4c74', '#093255'),
+    page='#040b1b', sea=('#11678f', '#0e3a5f', '#040b1b'),
     paper='#fff', box_edge='#0d2c4c', tag='#fff', map_edge='#0f1d34', rule='#d3dee8',
     # text
     ink='#0f1d34', muted='#3d5068', label='#2b6a94', hot='#e8346f', tone_drop='#0f1d34',
