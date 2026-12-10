@@ -18,13 +18,15 @@ h2{margin-bottom:6px}
 footer{top:2222px;height:82px}
 /* charts use almost the full box width */
 #b3>img,#b6>img,#b8>img{margin-left:-8px!important}
+#b3>img{margin:10px 0 0 -16px!important}
 /* 01 */
-.q{margin-top:0} .q li{margin-top:20px}
-/* 02: 4.1in map, note beside it */
-.map{width:330px;height:406px} .map figcaption{display:none}  /* the note beside it already credits NOAA */
-#b2 table{align-self:flex-start;height:306px}
-th,td{height:50px}
-#b2>p.cap{position:absolute;left:382px;right:26px;top:408px;margin:0!important}
+.q{margin-top:0} .q li{margin-top:28px}
+#b1>p{margin-top:6px}
+/* 02: 5.5in map, note beside it */
+.map{width:430px;height:530px} .map figcaption{display:none}  /* the note beside it already credits NOAA */
+#b2 table{align-self:flex-start;height:354px;margin-top:2px}
+th,td{height:58px}
+#b2>p.cap{position:absolute;left:482px;right:26px;top:474px;margin:0!important}
 /* 04 */
 #b4>div svg{margin:2px auto!important}
 /* 05: full-width bars, big number underneath */
@@ -72,13 +74,14 @@ theme = dict(
                   'Two monitoring sites recorded similar tones during the same hour.',
         RARE_NOTE='Contrast compares the 400 Hz band with the neighboring 315 and 500 Hz bands.',
     ),
-    sizes=dict(heat=(997, 640), vessel=(1009, 492), rare=(1202, 298)),
+    sizes=dict(heat=(1013, 500), heat_aspect=1.6,  # panel shape of the team's first draft
+               vessel=(1009, 492), rare=(1202, 298)),
     layout=dict(
         sky_h=296,
         sea_stops=('0', '.16', '1'),  # darkens sooner, because 07 starts near the top
         jump=(2560, 120, 230),
         bar_px=500,
-        boxes={1: (A, 296, COL, 454), 2: (A, 768, COL, 524), 3: (A, 1310, COL, 896),
+        boxes={1: (A, 296, COL, 470), 2: (A, 784, COL, 654), 3: (A, 1456, COL, 750),
                4: (B, 296, COL, 485), 5: (B, 798, COL, 712), 6: (B, 1528, COL, 678),
                7: (C, 296, RIGHT, 970), 8: (C, 1272, RIGHT, 588), 9: (C, 1876, RIGHT, 330)},
         s7=dict(story=(C + 30, 390, 1215), tone=(C + 28, 606), sub=(C + 660, 624), shrimp=(C + 575, 692, 215),

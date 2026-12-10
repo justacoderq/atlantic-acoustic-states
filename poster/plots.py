@@ -73,7 +73,15 @@ def draw(c, sizes, out):
     freqs = list(d['freqs'])
     axes[0].set_yticks([freqs.index(v) for v in (13, 80, 500, 3150, 20000)], ['13', '80', '500', '3150', '20000'])
     axes[0].set_ylabel(L['heat_y'])
-    cb = f.colorbar(im, ax=axes, pad=.015, aspect=14); cb.set_label(L['heat_bar'])
+    if 'heat_aspect' in sizes:  # fixed panel shape (width / height)
+        f.set_layout_engine('compressed')
+        for ax in axes:
+            ax.set_box_aspect(1 / sizes['heat_aspect'])
+    if 'heat_aspect' in sizes:  # color bar underneath, so the two panels get the full width
+        cb = f.colorbar(im, ax=axes, location='bottom', shrink=.65, aspect=28, pad=.04)
+        cb.set_label(L['heat_bar'].replace(chr(10), ' '), labelpad=2)
+    else:
+        cb = f.colorbar(im, ax=axes, pad=.015, aspect=14); cb.set_label(L['heat_bar'])
     if sizes['heat'][1] > SIZES['heat'][1]:  # a taller chart has room for more ticks
         cb.set_ticks(range(65, 106, 10))
     save(f, 'heatmaps.png')
