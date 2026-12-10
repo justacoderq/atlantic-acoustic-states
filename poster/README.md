@@ -1,86 +1,45 @@
-# Posters
-
-## Krillion Deep Tide
-`themes/krillion_deep_tide.py`
-
-![Krillion Deep Tide](previews/krillion_deep_tide.png)
-
-## Krillion White Tide
-`themes/krillion_white_tide.py`
-
-![Krillion White Tide](previews/krillion_white_tide.png)
-
-## Krillion White Tide Blue
-`themes/krillion_white_tide_blue.py`
+# Poster
 
 ![Krillion White Tide Blue](previews/krillion_white_tide_blue.png)
 
-## Krillion White Tide Pink
-`themes/krillion_white_tide_pink.py`
+## Edit text
 
-![Krillion White Tide Pink](previews/krillion_white_tide_pink.png)
+All words and numbers are in `content.py`. Changing text inside a chart (`CHART`) redraws the charts, which
+needs matplotlib; commit the new `charts/` folder.
 
-## Working on a design (point your agent at this folder)
+Colors are in `themes/krillion_white_tide_blue.py`, styling in `style.css`, positions in `build.py`,
+header art in `sky.py`, charts in `plots.py`.
+
+## Build
 
 ```sh
-sh poster/make.sh krillion_deep_tide   # one design
-sh poster/make.sh all             # every design
+sh poster/make.sh krillion_white_tide_blue
 ```
 
-Output goes to `build/<name>/poster.pdf` and `preview.png` (gitignored).
-
-| To change | Edit |
-|---|---|
-| Words and numbers (every design) | `content.py` |
-| One design's colors, header art, small CSS tweaks | `themes/<name>.py` |
-| Styling shared by a layout | `layouts/wave.css`, `layouts/dive.css`, `layouts/base.css` |
-| Box positions and page structure | `build.py` |
-| Header art | `sky.py` |
-| Charts | `plots.py` |
+Output: `poster/build/krillion_white_tide_blue/poster.pdf` and `preview.png`. To submit, rename the PDF to
+group#.pdf. After a visible change, copy preview.png to `previews/krillion_white_tide_blue.png`.
 
 - Needs python3 with numpy and pillow, chromium (or CHROME=...), ImageMagick, curl and poppler.
-- The Krillion art downloads on the first build (fetch_assets.sh).
-- Charts are cached in `charts/`, so the existing designs build without matplotlib. New chart colors, sizes or
-  labels redraw them automatically, which needs matplotlib; commit the new `charts/` folder.
-- After editing the drawing code in plots.py, delete `charts/` and run `make.sh all`.
-- The plotted numbers are in `assets/chart_data.npz`. Re-extract them only if the analysis changes
-  (needs pandas): `REPO=path/to/repo python3 poster/plots.py data`
-- build/ is generated. Do not hand-edit it.
-- The report in ../reports/ is the source of truth for facts.
-- To submit: send the chosen design's poster.pdf, renamed group#.pdf.
-- Pull before you push.
+- The Krillion art downloads on the first build. Never commit it: this repo is public.
+- After editing the drawing code in `plots.py`, delete `charts/` and rebuild.
+- Chart numbers are in `assets/chart_data.npz`. If the analysis changes (needs pandas):
+  `REPO=path/to/repo python3 poster/plots.py data`
 
-## Make a new design
+## Design rules
 
-1. `cp poster/themes/krillion_deep_tide.py poster/themes/my_design.py`
-2. Change its colors. `layout` is `wave` or `dive`; `sky` is `day` or
-   `harbor`. For a `dive` design, copy `krillion_dive.py` instead, since it uses a few different color names.
-3. `sh poster/make.sh my_design` and look at `poster/build/my_design/preview.png`.
-
-For a variation on an existing design, import it and override only what differs, as
-`themes/krillion_white_tide.py` does. To show it here, copy its preview.png to `previews/my_design.png` and add
-a heading above.
-
-## Rules we already decided (tell your agent to keep these)
 - 36in x 24in, one page.
-- Design changes only. Do not change the content or invent numbers.
+- Design changes do not change content. Never invent numbers; `../reports/` is the source of truth.
 - No "source unknown" wording.
-- Dive White only: navy plus one ocean blue; pink only on the Listen box; gold only for the outlier.
-- The gold shrimp goes with the outlier (the Tide designs also have one jumping in the header). No creatures scattered for decoration.
+- Section 07 has no box. It sits on the dark water, with gold for the outlier.
+- The only creatures are the two gold shrimp (outlier and header splash).
 - No connector lines between sections.
 - Keep it clean, so it does not look AI-generated.
 - Keep the footer credit for the Krillion pixel art.
 
 Known weak spot: the two heatmaps in section 03 look squashed.
 
-## Previous iterations
+## Credits
 
-### Krillion Dive White
-`themes/krillion_dive_white.py`
-
-![Krillion Dive White](previews/krillion_dive_white.png)
-
-### Krillion Dive
-`themes/krillion_dive.py`
-
-![Krillion Dive](previews/krillion_dive.png)
+Prachi Aswani, Jacob Erard, Parker Suzuki (University of Utah, Data Mining).
+Data and map: NOAA SanctSound and Stellwagen Bank National Marine Sanctuary.
+Pixel art: the game [Krillion](https://krillion.io).

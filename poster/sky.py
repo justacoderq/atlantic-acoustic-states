@@ -1,12 +1,9 @@
-"""Header art: boat and sky from the game's bg-sky, plus (day) a pixel-art ocean surface.
-
-draw('day' | 'harbor', path) writes the PNG. 'harbor' is the flat-waterline header of the Dive layout.
-"""
+"""Header art: boat and sky from the game's bg-sky, plus a pixel-art ocean surface. draw(path) writes the PNG."""
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-W = 3456
+W, H = 3456, 504
 P = 8  # one art pixel, in poster px
 
 # breaking crest: w foam, l pale spray, d shade under the lip
@@ -30,12 +27,11 @@ SPLASH = ['..........o.................o.........',
           '..llwwwwwwwwwwwllwwwwwllwwwwwwwwwwll..',
           'llllllwwwwwlllllllwllllllwwwwwllllllll']
 
-def draw(art, path):
+def draw(path):
     src = Image.open(Path(__file__).parent / 'assets/krillion/bg-sky.png').convert('RGB')
     a = np.asarray(src, float)
     clean = a[:, 1010]  # a column with no objects: the day sky, also used to cut out sprites
-    H = 432 if art == 'harbor' else 504
-    sky = day_sky(a, clean, H, (1990, 295, 1.2) if art == 'harbor' else (2180, 262, 1.15))
+    sky = day_sky(a, clean)
     pen = ImageDraw.Draw(sky)
 
     def px(i, j, color, w=1, h=1):
@@ -67,23 +63,20 @@ def draw(art, path):
     b[..., 3] = np.where(np.abs(b[..., :3] - clean[590:695, None]).sum(2) > 90, 255, 0)
     boat = Image.fromarray(b).resize((166 * 3, 105 * 3), Image.NEAREST)
 
-    if art == 'harbor':  # no waves: the boat sits on the waterline
-        sky.alpha_composite(boat, (14, H - boat.height))
-    else:
-        wave(466, 40, 288, 40, '#4dbfe0', '#effcff', '#a5e6f5', '#2fa3cd')
-        wave(488, 40, 376, 220, '#2493c0', '#e2f8fd', '#78d0e8', '#1a7dab')
-        sky.alpha_composite(boat, (14, 478 - boat.height))  # hull dips into the front wave
-        pen = ImageDraw.Draw(sky)
-        wave(498, 36, 312, 120, '#11678f', '#c4effa', '#4dbfe0', '#0d577c')
-        # splash where the shrimp left the water (art pixels around x=2040)
-        for r, row in enumerate(SPLASH):
-            for q, ch in enumerate(row):
-                if ch != '.':
-                    px(2040 // P - 19 + q, 368 // P + r, {'w': '#ffffff', 'o': '#2493c0', 'l': '#a5e6f5'}[ch])
+    wave(466, 40, 288, 40, '#4dbfe0', '#effcff', '#a5e6f5', '#2fa3cd')
+    wave(488, 40, 376, 220, '#2493c0', '#e2f8fd', '#78d0e8', '#1a7dab')
+    sky.alpha_composite(boat, (14, 478 - boat.height))  # hull dips into the front wave
+    pen = ImageDraw.Draw(sky)
+    wave(498, 36, 312, 120, '#11678f', '#c4effa', '#4dbfe0', '#0d577c')
+    # splash where the shrimp left the water (art pixels around x=2040)
+    for r, row in enumerate(SPLASH):
+        for q, ch in enumerate(row):
+            if ch != '.':
+                px(2040 // P - 19 + q, 368 // P + r, {'w': '#ffffff', 'o': '#2493c0', 'l': '#a5e6f5'}[ch])
     sky.convert('RGB').save(path)
 
 
-def day_sky(a, clean, H, small_cloud):
+def day_sky(a, clean):
     rows = np.linspace(120, 695, H).astype(int)
     out = np.repeat(clean[rows][:, None], W, 1)
 
@@ -104,5 +97,5 @@ def day_sky(a, clean, H, small_cloud):
 
     paste((120, 140, 620, 315), 0, 10, .9)
     paste((1020, 70, 1300, 340), 2090, 0, 1.35)
-    paste((720, 160, 1005, 280), *small_cloud)
+    paste((720, 160, 1005, 280), 2180, 262, 1.15)
     return Image.fromarray(out.clip(0, 255).astype(np.uint8)).convert('RGBA')

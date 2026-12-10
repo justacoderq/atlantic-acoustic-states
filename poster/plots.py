@@ -1,6 +1,6 @@
 """Chart images, colored by the theme and cached in charts/<key>/ (committed).
 
-ensure(theme) returns the folder, drawing it only if no design has used these colors, sizes and labels before.
+ensure(theme) returns the folder, drawing it only if these colors, sizes or labels are new.
 Drawing needs matplotlib only; the plotted numbers are in assets/chart_data.npz.
 To re-extract those numbers from the analysis repo (needs pandas):  REPO=path/to/repo python3 plots.py data
 """
@@ -16,10 +16,7 @@ import content
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / 'assets/chart_data.npz'
-SIZES = {  # poster CSS px
-    'wave': dict(heat=(1356, 262), vessel=(1356, 392), rare=(638, 196)),
-    'dive': dict(heat=(1264, 250), vessel=(1264, 360), rare=(568, 190)),
-}
+SIZES = dict(heat=(1356, 262), vessel=(1356, 392), rare=(638, 196))  # poster CSS px
 # colors of the curves in assets/spectrum_curves.png: SB01, SB02, tone marker
 CURVES = ('#4fe3ff', '#ff5c8a', '#ffd966')
 
@@ -28,19 +25,13 @@ def rgb(color):
     return [int(color[i:i + 2], 16) for i in (1, 3, 5)]
 
 
-def colors(t):
-    c = {k: t[k] for k in ('ink', 'axis', 'gold', 'marker', 'sb01', 'sb02')}
-    # wave draws weekdays in the SB02 color, dive in the SB01 color
-    c['weekday'], c['weekend'] = (t['sb02'], t['sb01']) if t['layout'] == 'wave' else (t['sb01'], t['sb02'])
-    return c
-
-
 def ensure(t):
-    c, sizes = colors(t), SIZES[t['layout']]
-    key = hashlib.sha1(repr((sorted(c.items()), sorted(sizes.items()), sorted(content.CHART.items()))).encode()).hexdigest()[:8]
-    out = ROOT / 'charts' / f'{t["layout"]}-{key}'
+    c = {k: t[k] for k in ('ink', 'axis', 'gold', 'marker', 'sb01', 'sb02')}
+    c['spectrum'] = tuple(t['s7'][k] for k in ('sb01', 'sb02', 'gold'))  # section 07 is on a dark background
+    key = hashlib.sha1(repr((sorted(c.items()), sorted(SIZES.items()), sorted(content.CHART.items()))).encode()).hexdigest()[:8]
+    out = ROOT / 'charts' / key
     if not all((out / f'{n}.png').exists() for n in ('heatmaps', 'vessel', 'rarity', 'spectrum')):
-        draw(c, sizes, out)
+        draw(c, SIZES, out)
     return out
 
 
@@ -49,7 +40,7 @@ def draw(c, sizes, out):
         import matplotlib
     except ImportError:
         sys.exit('These chart colors or labels are new, so the charts must be drawn: pip install matplotlib\n'
-                 '(or copy the chart colors from an existing theme).')
+                 '(or undo the color or label change).')
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     from matplotlib import font_manager as fm
@@ -90,10 +81,10 @@ def draw(c, sizes, out):
     assert wd.argmax() == 13 and we.argmax() == 18
     hours = np.arange(24)
     f = fig(sizes['vessel']); ax = f.subplots()
-    ax.plot(hours, wd, color=c['weekday'], lw=4, marker='s', ms=7, label=L['weekdays'])
-    ax.plot(hours, we, color=c['weekend'], lw=4, ls='--', marker='o', ms=8, label=L['weekends'])
-    for x, series, col, text, xy in [(13, wd, c['weekday'], L['weekday_peak'], (15.2, 24.1)),
-                                     (18, we, c['weekend'], L['weekend_peak'], (18, 37.2))]:
+    ax.plot(hours, wd, color=c['sb02'], lw=4, marker='s', ms=7, label=L['weekdays'])
+    ax.plot(hours, we, color=c['sb01'], lw=4, ls='--', marker='o', ms=8, label=L['weekends'])
+    for x, series, col, text, xy in [(13, wd, c['sb02'], L['weekday_peak'], (15.2, 24.1)),
+                                     (18, we, c['sb01'], L['weekend_peak'], (18, 37.2))]:
         ax.annotate(text, (x, series[x]), xytext=xy, ha='center', va='center', color=col,
                     arrowprops=dict(arrowstyle='-', color=col, lw=2.5, shrinkB=7))
     ax.set_ylim(22.5, 39); ax.set_xlim(-.4, 23.4); ax.set_xticks([0, 4, 8, 12, 16, 20, 23])
@@ -118,7 +109,7 @@ def draw(c, sizes, out):
     # 07 spectrum: the raw audio is not in the repo, so recolor the curves of an existing image
     a = np.array(Image.open(ROOT / 'assets/spectrum_curves.png').convert('RGBA'))
     new = a.copy()
-    for old, col in zip(CURVES, (c['sb01'], c['sb02'], gold)):
+    for old, col in zip(CURVES, c['spectrum']):
         new[..., :3][(a[..., :3] == rgb(old)).all(-1)] = rgb(col)
     Image.fromarray(new, 'RGBA').save(out / 'spectrum.png')
     print('drew', out.relative_to(ROOT))

@@ -1,6 +1,6 @@
-"""Every word and number on the poster. All designs read this file. The report in ../reports/ is the source of truth.
+"""Every word and number on the poster. The report in ../reports/ is the source of truth.
 
-Inline HTML is fine. Classes such as "c", "p", "v", "lead" and "rare" are colored by the theme.
+Inline HTML is fine. Classes such as "c", "p", "v", "lead" and "rare" are colored by style.css.
 """
 
 TITLE = 'The Secret Rhythm of the Ocean'  # browser/PDF title
