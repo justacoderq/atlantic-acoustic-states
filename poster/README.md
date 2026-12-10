@@ -2,6 +2,9 @@
 
 ![current poster](current.png)
 
+There is also a dark version in designs/krillion_dive/ (same content and build steps; run its own make.sh).
+Content fixes need to go into both.
+
 The poster is designs/krillion_dive_white/. Edit build.py (all layout, text and styling), then run
 `sh designs/krillion_dive_white/make.sh` and look at preview.png.
 
