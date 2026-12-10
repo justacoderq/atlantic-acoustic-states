@@ -90,6 +90,8 @@ def draw(c, sizes, out):
         ax.annotate(text, (x, series[x]), xytext=xy, ha='center', va='center', color=col,
                     arrowprops=dict(arrowstyle='-', color=col, lw=2.5, shrinkB=7))
     ax.set_ylim(22.5, 39); ax.set_xlim(-.4, 23.4); ax.set_xticks([0, 4, 8, 12, 16, 20, 23])
+    if sizes['vessel'][1] > SIZES['vessel'][1]:  # keep whole-number ticks when taller
+        ax.set_yticks([25, 30, 35])
     ax.set_xlabel(L['vessel_x'], labelpad=2); ax.set_ylabel(L['vessel_y'], linespacing=.9)
     ax.spines[['top', 'right']].set_visible(False); ax.grid(axis='y', alpha=.15)
     ax.legend(loc='upper left', frameon=False, borderaxespad=0, handlelength=3)

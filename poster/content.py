@@ -56,6 +56,7 @@ STAT_TEXT = 'of days share the same nearest neighbor under level and shape dista
 MOTIFS = '<strong>Motifs:</strong> closest pairs. <strong>Outliers:</strong> days far from their ten nearest neighbors.'
 
 # 06
+VESSEL_NOTE = ''  # optional line above the chart
 VESSEL_ALT = 'Vessel minutes by hour, weekdays and weekends'
 
 # 07

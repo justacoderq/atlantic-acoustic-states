@@ -9,6 +9,14 @@ Same as Blue, but section 03 has plainer wording, no caption and taller heatmaps
 
 ![Krillion White Tide Clear](previews/krillion_white_tide_clear.png)
 
+## Krillion White Tide Roomy
+
+Clear's look in three columns with a one-line title, so every figure is large. Sections 06 and 08 also have new
+wording. Layout and text overrides are in `themes/krillion_white_tide_roomy.py`. Build with
+`sh poster/make.sh krillion_white_tide_roomy`.
+
+![Krillion White Tide Roomy](previews/krillion_white_tide_roomy.png)
+
 ## Edit text
 
 All words and numbers are in `content.py`. Changing text inside a chart (`CHART`) redraws the charts, which
