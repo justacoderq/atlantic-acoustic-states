@@ -118,9 +118,9 @@ b7 = f'''<div class="s7">
 <b class="num gold" style="left:80px;top:1618px">07</b><h2 class="h7" style="left:180px;top:1613px">OUTLIER INVESTIGATION</h2>
 <div class="story" style="left:80px;top:1730px;width:520px">
 <p><strong class="y">One mystery, two hydrophones.</strong><br>The most unusual shape-only day was October 2, 2020. A 400 Hz-band contrast raised a question: sound in the water or a recorder artifact?</p>
-<p style="margin-top:20px">On October 2, both sites also recorded similar tones near 432 Hz. This supports a shared sound in the water for those events.</p></div>
+<p style="margin-top:20px">On October 2, both sites also recorded similar tones: about 432 Hz at SB01 and 431 Hz at SB02. This supports a shared sound in the water for those events.</p></div>
 <div class="tone" style="left:930px;top:1630px">402 Hz</div>
-<div class="sub" style="left:1570px;top:1645px">TWO SITES<br>ONE TONE<span>March 10, 2021</span></div>
+<div class="sub" style="left:1570px;top:1645px">TWO SITES<br>ONE TONE<span>Separate event: March 10, 2021</span></div>
 <div style="position:absolute;left:895px;top:1840px">{''.join(spec)}</div>
 <p class="cap" style="position:absolute;left:600px;top:2136px;width:1384px;text-align:center">Two simultaneous 60-second recordings, March 10, 2021, 09:19:42 UTC. Both sites peak near 402 Hz.<br>Curves are normalized separately; heights do not compare absolute levels.</p></div>'''
 
@@ -134,7 +134,6 @@ b9 = box('09', 'ETHICS', 2744, 1610, 632, 588, '''
 <li><strong>A pattern is not a confirmed event.</strong> An unusual day does not tell us whether a whale, vessel, weather or equipment caused it.</li>
 <li><strong>No detection is not no animal.</strong> Detection rates are not animal counts.</li>
 <li><strong>No boats are identified.</strong> Vessel minutes should not be used to accuse anyone.</li>
-<li><strong>Decisions need more.</strong> Enforcement requires independent evidence and expert review.</li>
 </ul>''', 'two')
 
 listen = f'''<div class="listen">
@@ -149,6 +148,9 @@ html = f'''<!doctype html><meta charset="utf-8"><title>The Secret Rhythm of the 
 @font-face{{font-family:Silk;src:url(silk.ttf)}}
 @font-face{{font-family:Atk;src:url(atk.ttf)}}
 @font-face{{font-family:Atk;src:url(atkb.ttf);font-weight:700}}
+/* plain zero: the slashed zero in Atkinson read as 8 or 9 */
+@font-face{{font-family:Atk;src:url(zero.ttf);unicode-range:U+30}}
+@font-face{{font-family:Atk;src:url(zerob.ttf);font-weight:700;unicode-range:U+30}}
 @page{{size:36in 24in;margin:0}}
 *{{margin:0;padding:0;box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 html{{width:{W}px;height:{H}px;overflow:hidden}}

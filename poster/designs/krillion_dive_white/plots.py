@@ -57,14 +57,14 @@ wd, we = g[False], g[True]
 assert wd.idxmax() == 13 and we.idxmax() == 18
 f = fig(1264, 360); ax = f.subplots()
 ax.plot(wd.index, wd.values, color=BLUE, lw=4, marker='s', ms=7, label='Weekdays')
-ax.plot(we.index, we.values, color=NAVY, lw=4, marker='s', ms=7, label='Weekends')
-for x, series, c, text, xy in [(13, wd, BLUE, 'peak 13:00', (15.2, 24.1)), (18, we, NAVY, 'peak 18:00', (18, 37.2))]:
+ax.plot(we.index, we.values, color=NAVY, lw=4, ls='--', marker='o', ms=8, label='Weekends')
+for x, series, c, text, xy in [(13, wd, BLUE, 'weekday peak 13:00', (15.2, 24.1)), (18, we, NAVY, 'weekend peak 18:00', (18, 37.2))]:
     ax.annotate(text, (x, series[x]), xytext=xy, ha='center', va='center', color=c,
                 arrowprops=dict(arrowstyle='-', color=c, lw=2.5, shrinkB=7))
 ax.set_ylim(22.5, 39); ax.set_xlim(-.4, 23.4); ax.set_xticks([0, 4, 8, 12, 16, 20, 23])
 ax.set_xlabel('Hour of day (UTC)', labelpad=2); ax.set_ylabel('Mean detected\nvessel min / hour', linespacing=.9)
 ax.spines[['top', 'right']].set_visible(False); ax.grid(axis='y', alpha=.15)
-ax.legend(loc='upper left', frameon=False, borderaxespad=0, handlelength=1.2)
+ax.legend(loc='upper left', frameon=False, borderaxespad=0, handlelength=3)
 save(f, 'vessel.png')
 
 # 08 rarity
