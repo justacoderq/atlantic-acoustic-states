@@ -1,6 +1,6 @@
 """Krillion White Tide Roomy: Clear's look in three columns with a one-line title, so every figure is large.
 
-Columns: 01 02 03 09 | 04 05 06 | 07 (open) 08. Also has the team's new words for 06 and 08.
+Columns: 01 02 03 | 04 05 06 | 07 (open) 08 09. Also has the team's new words for 06 and 08.
 """
 from themes.krillion_white_tide_clear import theme as clear
 
@@ -19,19 +19,19 @@ footer{top:2222px;height:82px}
 /* charts use almost the full box width */
 #b3>img,#b6>img,#b8>img{margin-left:-8px!important}
 /* 01 */
-.q{margin-top:0} .q li{margin-top:14px}
+.q{margin-top:0} .q li{margin-top:20px}
 /* 02: 4.1in map, note beside it */
-.map{width:330px;height:394px}
-#b2 table{align-self:flex-start;height:288px}
-th,td{height:46px}
-#b2>p.cap{position:absolute;left:382px;right:26px;top:394px;margin:0!important}
+.map{width:330px;height:406px} .map figcaption{display:none}  /* the note beside it already credits NOAA */
+#b2 table{align-self:flex-start;height:306px}
+th,td{height:50px}
+#b2>p.cap{position:absolute;left:382px;right:26px;top:408px;margin:0!important}
 /* 04 */
 #b4>div svg{margin:2px auto!important}
 /* 05: full-width bars, big number underneath */
 #b5>div{display:block!important;height:auto!important;margin:4px 0 0!important}
 #b5>div>div:first-child{width:100%!important}
 #b5 .bar{height:98px} #b5 .bar s{height:74px}
-#b5 .bar label{width:362px;font-size:34px}
+#b5 .bar label{width:358px;font-size:34px}
 #b5 .bar em{font-size:36px}
 #b5 .axis{font-size:32px;margin-top:8px;padding-left:200px}
 #b5 .stat{display:flex;align-items:center;gap:34px;margin:0 10px}
@@ -45,15 +45,17 @@ th,td{height:46px}
 #b8>p+p{margin-top:8px}
 #b8>p.cap{margin-top:4px}
 /* 09: first point across, the other two side by side */
-.eth{display:grid;grid-template-columns:1fr 1fr;gap:16px 56px;margin-top:8px}
+#b9 h2{margin-bottom:0}
+.eth{display:grid;grid-template-columns:1fr 1fr;gap:6px 56px;margin-top:0}
 .eth li{margin:0} .eth li:first-child{grid-column:1/-1}
 /* 07 */
-.story p{font-size:34px}
-.tone{font-size:224px}
+.story p{font-size:34px;line-height:1.16}
+.story p+p{margin-top:10px!important}
+.tone{font-size:200px}
 '''
 
-# three equal columns
-A, B, C, COL = 40, 1171, 2303, 1113
+# three columns; the right one is wider so 07, 08 and 09 all fit in it
+A, B, C, COL, RIGHT = 40, 1103, 2166, 1045, 1250
 
 theme = dict(
     clear,
@@ -70,17 +72,17 @@ theme = dict(
                   'Two monitoring sites recorded similar tones during the same hour.',
         RARE_NOTE='Contrast compares the 400 Hz band with the neighboring 315 and 500 Hz bands.',
     ),
-    sizes=dict(heat=(1065, 400), vessel=(1075, 492), rare=(1065, 372)),
+    sizes=dict(heat=(997, 640), vessel=(1009, 492), rare=(1202, 298)),
     layout=dict(
         sky_h=296,
         sea_stops=('0', '.16', '1'),  # darkens sooner, because 07 starts near the top
         jump=(2560, 120, 230),
-        bar_px=555,
-        boxes={1: (A, 296, COL, 385), 2: (A, 699, COL, 510), 3: (A, 1227, COL, 610), 9: (A, 1855, COL, 351),
+        bar_px=500,
+        boxes={1: (A, 296, COL, 454), 2: (A, 768, COL, 524), 3: (A, 1310, COL, 896),
                4: (B, 296, COL, 485), 5: (B, 798, COL, 712), 6: (B, 1528, COL, 678),
-               7: (C, 296, COL, 1192), 8: (C, 1506, COL, 700)},
-        s7=dict(story=(C + 30, 400, 1055), tone=(C + 28, 700), sub=(C + 702, 740), shrimp=(C + 626, 797, 230),
-                spec=(C + 6, 892), plot_h=388, note=(C + 20, 1378, 1073)),
+               7: (C, 296, RIGHT, 970), 8: (C, 1272, RIGHT, 588), 9: (C, 1876, RIGHT, 330)},
+        s7=dict(story=(C + 30, 390, 1215), tone=(C + 28, 606), sub=(C + 660, 624), shrimp=(C + 575, 692, 215),
+                spec=(C + 70, 780), plot_h=330, note=(C + 2, 1198, 1248)),
         css=CSS,
     ),
 )
