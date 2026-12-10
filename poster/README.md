@@ -1,42 +1,70 @@
 # Posters
 
 ## Krillion Wave
-`designs/krillion_wave/`
+`themes/krillion_wave.py`
 
 ![Krillion Wave](previews/krillion_wave.png)
 
 ## Krillion Deep Wave
-`designs/krillion_wave_dark/`
+`themes/krillion_wave_dark.py`
 
 ![Krillion Deep Wave](previews/krillion_wave_dark.png)
 
 ## Krillion Night Wave
-`designs/krillion_night_wave/`
+`themes/krillion_night_wave.py`
 
 ![Krillion Night Wave](previews/krillion_night_wave.png)
 
 ## Krillion Dive White
-`designs/krillion_dive_white/`
+`themes/krillion_dive_white.py`
 
 ![Krillion Dive White](previews/krillion_dive_white.png)
 
 ## Krillion Dive
-`designs/krillion_dive/`
+`themes/krillion_dive.py`
 
 ![Krillion Dive](previews/krillion_dive.png)
 
 ## Working on a design (point your agent at this folder)
 
-Edit `designs/<name>/build.py` (layout, text and styling), then run `sh designs/<name>/make.sh` and
-look at `preview.png` in that folder.
+```sh
+sh poster/make.sh krillion_wave   # one design
+sh poster/make.sh all             # every design
+```
+
+Output goes to `build/<name>/poster.pdf` and `preview.png` (gitignored).
+
+| To change | Edit |
+|---|---|
+| Words and numbers (every design) | `content.py` |
+| One design's colors, header art, small CSS tweaks | `themes/<name>.py` |
+| Styling shared by a layout | `layouts/wave.css`, `layouts/dive.css`, `layouts/base.css` |
+| Box positions and page structure | `build.py` |
+| Header art | `sky.py` |
+| Charts | `plots.py` |
 
 - Needs python3 with numpy and pillow, chromium (or CHROME=...), ImageMagick, curl and poppler.
 - The Krillion art downloads on the first build (fetch_assets.sh).
-- plots.py redraws the charts (also needs pandas, matplotlib and REPO=path to this repo).
-- poster.html and poster.pdf are generated. Do not hand-edit them.
-- The report in ../reports/ is the source of truth for facts. Content fixes need to go into every design.
+- Charts are cached in `charts/`, so the existing designs build without matplotlib. New chart colors, sizes or
+  labels redraw them automatically, which needs matplotlib; commit the new `charts/` folder.
+- After editing the drawing code in plots.py, delete `charts/` and run `make.sh all`.
+- The plotted numbers are in `assets/chart_data.npz`. Re-extract them only if the analysis changes
+  (needs pandas): `REPO=path/to/repo python3 poster/plots.py data`
+- build/ is generated. Do not hand-edit it.
+- The report in ../reports/ is the source of truth for facts.
 - To submit: send the chosen design's poster.pdf, renamed group#.pdf.
 - Pull before you push.
+
+## Make a new design
+
+1. `cp poster/themes/krillion_wave_dark.py poster/themes/my_design.py`
+2. Change its colors. `layout` is `wave` or `dive`; `sky` is `day`, `night` or `harbor`. Copy from a theme with
+   the layout you want, since the two layouts use a few different color names.
+3. `sh poster/make.sh my_design` and look at `poster/build/my_design/preview.png`.
+
+For a variation on an existing design, import it and override only what differs, as
+`themes/krillion_night_wave.py` does. To show it here, copy its preview.png to `previews/my_design.png` and add
+a heading above.
 
 ## Rules we already decided (tell your agent to keep these)
 - 36in x 24in, one page.
