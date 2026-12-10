@@ -10,6 +10,16 @@
 
 ![Krillion White Tide](previews/krillion_white_tide.png)
 
+## Krillion White Tide Blue
+`themes/krillion_white_tide_blue.py`
+
+![Krillion White Tide Blue](previews/krillion_white_tide_blue.png)
+
+## Krillion White Tide Pink
+`themes/krillion_white_tide_pink.py`
+
+![Krillion White Tide Pink](previews/krillion_white_tide_pink.png)
+
 ## Working on a design (point your agent at this folder)
 
 ```sh
