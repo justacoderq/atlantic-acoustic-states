@@ -1,0 +1,2 @@
+window_id,date,deployment,hours,contrast_max,contrast_median,low_mean,contrast_max_percentile,contrast_median_percentile,low_mean_percentile
+668,2020-10-02 00:00:00+00:00,SB01_12,24,9.701612000000011,0.23025600000000424,80.06724796875001,99.54586739327884,84.83197093551317,93.73297002724796

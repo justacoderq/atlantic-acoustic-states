@@ -3,3 +3,13 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .ipynb_checkpoints/
+
+# Local-only LaTeX build products and temporary verification files.
+*.aux
+*.log
+*.out
+tmp/
+
+# Locally installed Python audio dependencies and full-size NOAA recordings.
+results/october_investigation/audio_deps/
+results/wow_discoveries/external_proof/*.flac

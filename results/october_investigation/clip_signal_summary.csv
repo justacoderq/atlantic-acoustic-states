@@ -1,0 +1,4 @@
+clip,sample_rate_hz,duration_seconds,strongest_350_450_hz_frequency_hz,envelope_peaks_exploratory,median_envelope_peak_spacing_seconds
+U1-early_SB01_12_20201002T013115Z_60s.flac,48000,60.0,409.0,88,0.6000000000000014
+U1-early_SB01_12_20201002T040715Z_60s.flac,48000,60.0,435.0,92,0.6000000000000001
+U1-late_SB01_12_20201002T080915Z_60s.flac,48000,60.0,386.0,93,0.5999999999999961

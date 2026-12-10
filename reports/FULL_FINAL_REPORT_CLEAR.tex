@@ -1,0 +1,307 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,longtable,float,xurl,hyperref,enumitem}
+\hypersetup{hidelinks}
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.38em}
+\graphicspath{{final_figures/}{./}}
+\newcommand{\reportfigure}[2]{\begin{figure}[H]\centering\IfFileExists{#1}{\includegraphics[width=.94\linewidth,height=.23\textheight,keepaspectratio]{#1}}{\IfFileExists{final_figures/#1}{\includegraphics[width=.94\linewidth,height=.23\textheight,keepaspectratio]{#1}}{\fbox{\parbox{.85\linewidth}{Missing image: \texttt{\detokenize{#1}}}}}}\caption{#2}\end{figure}}
+\begin{document}
+\begin{center}
+{\Large\bfseries The Secret Rhythm of the Ocean: Finding Recurring Patterns in Atlantic Soundscapes}\\[6pt]
+Prachi Aswani, Jacob Erard, and Parker Suzuki\\
+CS 6/5140 / DS 4140: Data Mining\\
+University of Utah, Fall 2026
+\end{center}
+
+\section*{Abstract}
+The ocean has a changing soundscape: wind, vessels, animals, and other sources contribute sounds at different frequencies and times. We ask which daily patterns recur at Stellwagen Bank and how the definition of similarity changes the answer. Using NOAA recordings from 2018--2021, we represent each of 1,101 complete days as a matrix of 24 hours by 33 frequency bands. We compare days by overall level, by relative frequency profile, and by the timing of changes within a day. Level and shape select the same closest day for 21.3\% of days, showing that a match depends on what the comparison preserves. Contextual data show daily changes in low-frequency sound and vessel detections, while animal detection rates also vary by time and background sound. These associations do not establish their causes. Our most unusual shape-only day, October 2, 2020, contains a strong 400 Hz-band contrast. Original recordings from a second site show similar tones at the same time for this event and another event, supporting a shared sound in the water; its source remains unknown. Past-only comparisons show that unusual-day rankings are generally stable when reference data are limited to earlier recordings.
+
+\section{Introduction}
+What does a day in the Atlantic Ocean sound like, and do some days sound alike? At Stellwagen Bank National Marine Sanctuary, underwater microphones called hydrophones record a mixture of wind, waves, vessels, marine animals, and other sounds [1, 2]. The mixture changes over hours and seasons. A loud day can resemble another loud day in overall level while having a very different balance of low and high frequencies. This makes the meaning of a \emph{similar day} an important data-mining choice.
+
+We study recordings from NOAA's SanctSound monitoring site \texttt{SB01}. NOAA summarizes each hour using sound levels in 33 frequency bands, or ranges of pitch. Our basic object is one complete day, represented as a 24-hour by 33-band table. Each entry records the sound level for one band during one hour. A \emph{representation} is the version of that table used for comparison: one retains level, one emphasizes the relative balance between frequencies, and one emphasizes when levels change during the day. A \emph{distance} measures how different two such tables are; a smaller distance means a closer match under the chosen representation.
+
+We use these distances to find repeated-looking day pairs, neighborhoods of similar days, and unusual days. We then compare the patterns with weather, vessel and animal-detection records and inspect selected original audio. This sequence lets us ask not only what patterns the algorithm finds, but also whether they persist under a different definition of similarity, can be reproduced without later data, and have a plausible interpretation. We first explain the data and comparison methods, then follow the evidence from recurring days to daily timing and finally to an unusual sound checked at a second site.
+
+\section{Data and Preparation}
+
+The dataset spans November 12, 2018 through December 15, 2021 at NOAA-Navy SanctSound site \texttt{SB01}. The acoustic table contains 886,809 long-format rows: 26,873 observed hourly spectra across 18 deployments and 33 one-third-octave bands with nominal center frequencies from 13 to 20,000 Hz, reported in decibels relative to 1 micropascal (dB re 1 \ensuremath{\mu}Pa) [3]. Our loader validates timestamps, deployments, unique timestamp-frequency keys, and complete 33-band spectra, preserving the 220 missing hours across the 27,093-hour calendar without imputation. We keep a daily object only when all 24 consecutive UTC hours fall on the same date within one deployment, yielding 1,101 complete daily matrices (24 \ensuremath{\times} 33 = 792 entries each).
+
+External context tables are aligned strictly after acoustic discovery. Hourly \texttt{ship\_minutes} (0--60 min/hr) quantify detected vessel-event duration rather than vessel counts. Weather measurements come from NDBC buoy 44013 (wind, pressure, temperature; air and dew-point sensors failed after July 9, 2021) and buoy 44098 (wave height and periods) [4], with wind direction averaged circularly via sine and cosine components. Animal detection products audited against 105 source NetCDF files are kept at their native resolutions: daily whale detections remain daily (blue whales had 0 detections across 745 covered days and are excluded from association tests), dolphins remain hourly (\texttt{\_1h}), and Atlantic cod grunt events are binned by the team into hourly presence (\texttt{derived\_binning}). A nondetection does not establish biological absence.
+
+\section{Representation and Data-Mining Methods}
+
+\subsection{Three ways to compare days}
+Let $L_d(h,f)$ be the recorded level on day $d$, at hour $h$ and frequency band $f$. Standardization means subtracting a band's mean and dividing by its standard deviation, so that bands with naturally larger variation do not automatically dominate the distance. We construct three versions of each 24 by 33 table:
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Level-sensitive: Standardize each band across all observed hours. This retains differences in recorded level and its variation through the day.
+\item Shape-only: Subtract the average of the 33 band levels within each hour, then standardize each residual band. This removes a uniform level shift across bands and emphasizes their relative profile.
+\item Diurnal-Evolution: For each day and band, subtract that band's daily mean, then standardize the resulting deviations. This emphasizes the timing of increases and decreases within the day. It removes a constant daily baseline, not every effect of weather or season.
+\end{enumerate}
+We flatten each transformed table in time-frequency order into 792 numbers. For two vectors $u$ and $v$, their root-mean-square (RMS) Euclidean distance is
+\[d(u,v)=\sqrt{\frac{1}{792}\sum_{i=1}^{792}(u_i-v_i)^2}.\]
+It is the typical size of their differences across entries; after standardization it has no physical unit. We also compare shape using cosine distance and principal component analysis (PCA), a method that compresses variation into fewer coordinates. The latter retains 90\% of daily variance in 76 components. Weather, vessel and animal data are not inputs to these distances.
+
+\subsection{From distances to patterns}
+We compare days at least 14 calendar days apart, reducing matches between adjacent days in the same weather system. A \emph{motif} is a particularly close pair of days. An \emph{isolation score} is the average distance from a day to its ten closest eligible days; a larger score means that the day has fewer close matches. A mutual ten-nearest-neighbor graph joins two days only when each selects the other among its ten closest eligible days. Connected components are groups linked by paths in this graph; a singleton has no mutual edge.
+
+For context we also tested clustering baselines: PCA followed by K-means, a Gaussian mixture model, and DBSCAN [5]. We explored Chronos-Bolt-Tiny [6], a pretrained time-series model, on a simplified daily input. Details and unsuccessful or inconclusive experiments are retained in the appendix.
+
+\section{Results: Three Lenses, Hidden Clocks, and Anomaly Forensics}
+
+\subsection{Choice of representation changes which days match (10.6\%--23.0\% agreement)}
+
+For each day, we asked whether two representations selected the same closest eligible day (Figure 1). Level-sensitive and Shape-only agreed for 21.3\% of the 1,101 days. Diurnal-Evolution agreed with Shape-only for 10.6\% and with Level-sensitive for 23.0\%. These percentages describe agreement, not which representation is correct. Changing the minimum separation between days from 7 to 60 days gave level--shape agreement of 21.1\%--22.5\%. Despite different closest matches, their isolation rankings remained more similar: the rank correlation for ten-neighbor isolation was 0.845--0.852. Thus the choice of comparison can change a specific match without completely changing which days appear unusual.
+
+\reportfigure{five_way_neighbor_agreement.png}{Rank-1 nearest-neighbor agreement (\%) across five daily acoustic comparisons (1,101 complete days, $\ge$14-day separation). Level-sensitive, Shape-only, and Diurnal-Evolution distances largely disagree on individual matches because each removes a different source of variation.}
+
+Examples from deployments marked Good illustrate the disagreement (Figure 2). Spectral slope summarizes how mean level changes with the logarithm of frequency: a negative slope weights lower bands more heavily, while a positive slope weights higher bands more heavily. Two verified \texttt{Good} days (\texttt{2019-05-11} and \texttt{2021-10-30}) have nearly identical mean stored band levels (83.2 vs. 83.4 dB), yet opposite spectral slopes (-1.18 vs. +4.17; shape distance 2.317). Conversely, \texttt{2019-02-26} and \texttt{2020-02-08} (one year apart) share nearly identical 24 \ensuremath{\times} 33 relative structure (shape distance 0.416) despite a difference of about 3.9 dB in their mean stored band levels (92.0 vs. 88.2 dB).
+
+\reportfigure{equal_volume_opposites_and_twins.png}{Concrete verified pairs illustrating representation disagreement on a shared dB scale. Top: nearly equal mean band levels (\textasciitilde{}83.3 dB) with opposite spectral tilt. Bottom: nearly identical spectral shape (distance 0.416) separated by about 3.9 dB in mean band level.}
+
+\subsection{A daily pattern in sound and detections}
+We next examined how sound and the external detection records vary over a typical day. A daily swing is the difference between the highest and lowest hourly averages in a 24-hour profile. Across the dataset, the wind-speed profile has a 0.67 m/s swing; the 200 Hz band varies by 5.14 dB on average, or 10.2 dB in summer. This comparison suggests that the daily 200 Hz pattern is not simply a copy of the average wind-speed cycle; it does not remove weather effects from individual hours.
+
+\reportfigure{clear_daily_patterns.png}{Daily patterns in sound, wind, and detections. (A) Average summer hourly profiles of wind and the 200 Hz band. (B) Average vessel-detection duration by hour on weekdays and weekends, and hourly dolphin-detection rates. (C) Dolphin-detection rates by time of day and 4 kHz sound-level quartile; Q1 and Q4 are the lowest and highest quarters of observed 4 kHz levels. Detection rates are not direct measures of animal abundance.}
+
+Vessel-detection duration and 200 Hz sound peak around 13:00--15:00 UTC on weekdays and around 18:00 UTC on weekends. Dolphin detections are more frequent at 04:00 UTC than at 17:00 UTC (24.8\% versus 13.5\% of hours); cod detections also vary by hour. These patterns are consistent with changing activity and acoustic conditions but cannot identify the source of the 200 Hz sound or establish animal behavior. For example, quieter conditions may make calls easier to detect, a problem called \emph{acoustic masking}. When hours are grouped by 4 kHz sound level, dolphin detections remain more frequent at night than by day in the lowest-sound group (33.7\% versus 19.9\%), and nighttime detections are lower in the highest-sound group (9.1\%). Differences in season, coverage, behavior and detection performance remain possible explanations.
+
+\subsection{A spring comparison across years}
+We compared March--May in 2019, 2020 and 2021 to see whether vessel detections and frequency bands changed together (Figure 4). Mean vessel-detection duration was 27.6 minutes per hour in 2019, 22.3 in 2020 and 32.7 in 2021. Weekend values in 2020 were 27\% lower than in 2019 and 40\% lower than in 2021. The 63 Hz band also declined by approximately 1.9 dB from 2019 to 2020. Meanwhile the mean of the stored band levels changed little (84.30 to 84.37 dB), and average wind was higher in 2020 (6.62 versus 5.99 m/s). Greater wind and lower vessel detections could contribute to the differing band patterns, but these observational comparisons cannot isolate their effects or attribute the changes to COVID-19 restrictions.
+
+\reportfigure{clear_spring_comparison.png}{Spring (March--May) vessel-detection duration, 63 Hz levels, wind, and 4 kHz levels across 2019--2021. These descriptive comparisons do not establish why the values changed.}
+
+\subsection{Four anomaly archetypes and October 2 audio forensics}
+
+A model comparing days within deployment-month groups found that higher Shape-only isolation was associated with lower wind speed. Its standardized wind coefficient was -0.717 (deployment-bootstrap 95\% interval [-0.828, -0.596]); this is an association, not evidence that calm wind caused a particular anomaly. Comparing top isolated days across Shape-only and Diurnal-Evolution reveals four illustrative sound patterns (Figure 5):
+
+\begin{enumerate}[leftmargin=*,itemsep=2pt]
+\item Unverified Ultra-Low + 387 Hz Burst (\texttt{2020-10-02}, \texttt{SB01\_12}, Unverified; Shape \#1, iso 1.543): Intermittent +32 dB surges at 13--25 Hz (up to 100.3 dB at 01:00 UTC vs. 68 dB baseline) during calm winds (2.3--4.4 m/s) and hours with no detected vessel event (00:00 and 07:00 UTC), plus a +9.7 dB \texttt{400 Hz} spike at 21:00 UTC.
+\item Calm-Wind 1--4 kHz Roar (\texttt{2019-02-04}, \texttt{SB01\_02}, Verified \texttt{Good}; Shape \#5, iso 1.300): Persistent 100.1 dB daily mean across 250--2,000 Hz (peaking at 109.1 dB at 1,600 Hz, +16 dB above the 3-year site median) despite moderate 4.7 m/s wind; deployment \texttt{SB01\_02} runs 3--6 dB higher at mid-bands than other winters at matched winds.
+\item High-Frequency + Quiet-Night Shift (\texttt{2021-07-09}--\texttt{12}, \texttt{SB01\_16}, Verified \texttt{Good}; Shape \#2--4): A four-day summer cluster combining 20 kHz elevations (up to 88.7 dB) with quiet-night \texttt{20 Hz} oscillations (\texttt{00:00--04:00 UTC}, \texttt{ship\_minutes = 0}).
+\item +35 dB Calm-Day High-Frequency Increases (\texttt{2020-04-25/26}, \texttt{2021-04-18/19}, Verified \texttt{Good}; Top Diurnal-Evolution Outliers): Missed by static shape and level ranks, these calm spring days rise from \textasciitilde{}70 dB at night to 104--111 dB across 200 Hz--20 kHz during daytime hours. Across all 26,873 hours, 64 of 64 (100\%) calm (<5 m/s) hours exceeding 95 dB at 20 kHz have \texttt{ship\_minutes > 0} (median 51.3 min/hr).
+\end{enumerate}
+
+\reportfigure{four_anomaly_archetypes.png}{Top isolated days across Shape-only and Diurnal-Evolution representations on a common 65--108 dB scale, separating calm-day outliers into four distinct acoustic patterns.}
+
+We inspected original recordings to understand the unusual day more closely; these checks do not identify the source of the sound. Jacob retrieved four 4-hour raw recordings [2] for the closest Shape motif (\texttt{2019-11-29}, \texttt{2021-11-27}) and October 2 (\texttt{U1-early}, \texttt{U1-late}), recomputing 1-minute band levels that matched the hourly product closely (mean absolute difference 0.42--0.79 dB, correlation $r = 0.990\text{--}0.998$). Full-spectrum (0--24 kHz) inspection of the three 60-second \texttt{.flac} clips shows three details:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item The \texttt{01:31:15 UTC} clip is not a narrow 20 Hz whale tone; its power spectral density (PSD), a measure of signal power by frequency, peaks at 6.0--16.5 Hz (-70 dB; 10--50 Hz power -59.99 dB), which could have several causes, including flow around equipment or electronics on deployment \texttt{SB01\_12}, which is marked "Unverified" with High Gain and a \texttt{0.01315} DC offset in the clips.
+\item The \texttt{08:09:15 UTC} clip contains a 3.85-second burst (56.0--59.85 s) centered at 386--392 Hz (557.7\ensuremath{\times} above the 50 ms median envelope), whereas the \texttt{04:07:15 UTC} clip is quiet (60 Hz hum only, 2.3\ensuremath{\times} peak/median).
+\item Scanning all 26,873 hours identifies 22 hours with a 400 Hz-band contrast above 5 dB, calculated as the 400 Hz band level minus the mean of the neighboring 315 and 500 Hz levels, and 20 of those 22 occur in verified \texttt{Good} deployments (led by \texttt{2021-03-10 09:00 UTC} on \texttt{SB01\_14} at +19.0 dB and 107.7 dB), with 37 of the 42 hours above 4 dB occurring at night or dawn; no cod detections overlapped those hours in the available detection product; missing coverage limits this comparison. Thus the 400 Hz spike occurs across verified deployments, although the source of the October 2 event remains unidentified.
+\end{itemize}
+
+A subsequent raw-audio comparison examined whether the 400 Hz-band events could be produced by recorder 67678214. At \texttt{SB02}, approximately 25 km from \texttt{SB01} and using a different recorder, a tone near 431 Hz appeared during the same hour as a 432 Hz tone at \texttt{SB01} on October 2, 2020. On March 10, 2021, both sites recorded a 402 Hz tone and similar additional frequency lines (Figure~\ref{fig:jacob-two-sites}). The matching tones and accompanying lines support a shared sound in the water for these two events, rather than a tone generated only by the \texttt{SB01} recorder. The source is unidentified, and the reason the largest band contrasts occurred on recorder 67678214 remains unresolved.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=.96\linewidth,height=.33\textheight,keepaspectratio]{jacob_400hz_two_sites.png}
+\caption{Simultaneous recordings at two sites on March 10, 2021, 09:00--10:00 UTC. The upper and middle panels show spectrograms at SB01 and SB02, approximately 25 km apart, with a tone near 402 Hz at both sites. The lower panel shows each site's 400 Hz-band contrast over time. The spectrogram color scales differ, so their colors should not be compared directly. The source of the sound is unknown.}
+\label{fig:jacob-two-sites}
+\end{figure}
+
+\subsection{Past-only validation against hindsight}
+
+To check whether unusual-day rankings depend on later reference data or global scaling, we tested five chronological cutoffs (2019-07-01 through 2021-07-01), fitting scalers and selecting neighbors strictly from earlier dates (Figure 7). Full-data vs. past-only isolation rankings achieve Spearman correlations of 0.96--1.00 (Shape-only), 0.89--1.00 (Level-sensitive), and 0.969--0.998 (Diurnal-Evolution, top-10 overlap 7--10/10). October 2 remains \#1 in its split. Only the earliest split (<1 year of history) flags seasonal novelty as rarity.
+
+\reportfigure{forward_rank_agreement.png}{Spearman correlation between full-data and past-only isolation rankings across five chronological cutoffs. Rankings remain consistent for Shape-only (0.96--1.00), Level-sensitive (0.89--1.00), and Diurnal-Evolution (0.97--1.00; Appendix Section K).}
+
+\section{What Worked, What Did Not, and What We Learned}
+
+The daily representations highlighted different similarities, while contextual data helped us interpret some patterns. Past-only validation showed that isolation rankings were generally stable without later reference days; it did not identify the causes of unusual sounds.
+
+Several exploratory directions proved less informative and were not kept as main findings:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item Clustering sweeps: Hourly PCA/K-means selected $k=2$ (sampled silhouette 0.358), and an exploratory 6-component GMM captured broad hourly regimes, but neither revealed daily structure. On daily Shape PCA scores, K-means silhouette peaked weakly at $k=2$ (\texttt{0.203}) and declined for $k=3\text{--}8$; three DBSCAN sweeps each returned only one non-noise cluster (7\%--59\% noise).
+\item Pretrained foundation embedding: Applying Chronos-Bolt-Tiny [6] to each day's 24 hourly mean levels yielded 256-dimensional embeddings whose nearest neighbors agreed with Euclidean distance on the same 24 mean-band-level values on only 5.2\% of days (and 2.5\% with full Level distance). Because we lack labeled ground-truth day pairs to evaluate matching quality, we have no basis to prefer this neural embedding over explicit acoustic distances.
+\item Post-hoc context regression: We also trained ridge regression and HistGradientBoosting to predict 2021 Shape-only isolation scores from weather and vessel features (both reached mean absolute error \texttt{0.100}). Because those target isolation scores were already computed over the entire 2018--2021 dataset rather than strictly pre-2021 data, this fit measures how well weather and ships explain existing archive scores rather than forecasting future anomalies before later data exist.
+\end{itemize}
+
+\section{Limitations and Future Work}
+
+Observations come from a single primary hydrophone site (\texttt{SB01}), and requiring 24 contiguous same-deployment hours excludes partial boundary days. Bandwise standardization equalizes frequency influence across low and high pitches, and deployment differences remain entangled with season: pairs from the same deployment are \texttt{0.0170} distance units closer on average than season-matched pairs from different deployments (bootstrap 95\% CI [-0.0276, -0.0051]). Three deployments (\texttt{SB01\_11}--\texttt{13}) remain marked "Unverified" because NOAA quality review was incomplete, and manufacturer calibration sheets do not replace deployment-specific checks. Future work can extend multi-site analysis beyond our initial \texttt{SB02}/\texttt{SB03} comparisons and obtain deployment calibration logs for \texttt{SB01\_02} and \texttt{SB01\_14}.
+
+\section{Ethics Evaluation}
+
+Passive acoustic monitoring informs ocean conservation, but unsupervised patterns can easily be overinterpreted. An isolated day or a spectral cluster identifies statistical novelty, not a verified whale presence, illegal vessel, or environmental harm. Acting on unverified anomalies, such as \texttt{2020-10-02} in unreviewed deployment \texttt{SB01\_12}, could misallocate sanctuary enforcement or distort ecological assessments.
+
+Animal detection products carry risks of false confidence. Coverage varies sharply across species and deployments (whales stop after \texttt{SB01\_12} or \texttt{SB01\_15}; cod is missing six deployments), and our stratified analysis found lower nighttime detection rates in the highest 4 kHz sound-level group (33.7\% down to 9.1\%). Treating zero detections as biological absence or expanding daily labels into 24 independent hourly observations would misrepresent evidence. We address this by retaining native resolutions, reporting coverage gaps, and acknowledging that masking and behavior are not fully separated.
+
+Vessel metrics and audio also carry dual-use and privacy considerations. Although \texttt{ship\_minutes} reflects acoustic event duration rather than vessel identity or AIS tracks, high-resolution audio or linked vessel schedules could reveal commercial fishing grounds, recreational patterns, or sensitive endangered-species habitat (such as North Atlantic right whales). Operational releases should aggregate spatiotemporal detail and consult NOAA sanctuary managers. Finally, reporting uninformative baselines (DBSCAN, Chronos) and unverified deployment flags alongside main findings keeps analytical uncertainty transparent.
+
+\section{Conclusion}
+We began by asking whether days in the Atlantic soundscape repeat and what makes two days similar. The answer depends on the representation: level-sensitive and shape-only comparisons selected the same closest day for 21.3\% of days. Daily sound and detection profiles revealed patterns worth investigating, while comparisons across years showed that individual frequency bands can change even when the mean of recorded band levels changes little. These relationships are descriptive and do not establish causes.
+
+The October 2 investigation illustrates why the next step matters. An algorithm identified an unusual day; the original audio and a second site helped narrow the interpretation of one sound, but did not name its source. Taken together, the project shows how explicit distances, contextual data, past-only checks and listening to original recordings can turn an archive of measurements into testable questions about the ocean.
+
+\label{lastmainpage}
+\clearpage
+\section*{References}
+
+[1] NOAA National Centers for Environmental Information. \emph{Passive Acoustic Data}. \url{https://www.ncei.noaa.gov/products/passive-acoustic-data}
+
+[2] NOAA Office of National Marine Sanctuaries and U.S. Navy. \emph{SanctSound Raw Passive Acoustic Data}. NOAA National Centers for Environmental Information. \url{https://doi.org/10.25921/saca-sp25}. Audio examples accessed December 3, 2026.
+
+[3] NOAA National Centers for Environmental Information. \emph{One-third Octave Band Sound Pressure Levels at 1 Hertz and 1 Hour Resolution Recorded at SanctSound Site SB01\_18}. \url{https://catalog.data.gov/dataset/one-third-octave-band-sound-pressure-levels-at-1-hertz-and-1-hour-resolution-recorded-a-18-b062d}
+
+[4] NOAA National Data Buoy Center. Station pages: 44013, \url{https://www.ndbc.noaa.gov/station_page.php?station=44013}; and 44098, \url{https://www.ndbc.noaa.gov/station_page.php?station=44098}.
+
+[5] Ester, M., Kriegel, H.-P., Sander, J., and Xu, X. "A Density-Based Algorithm for Discovering Clusters in Large Spatial Databases with Noise." \emph{Proceedings of KDD}, 1996, pp. 226--231.
+
+[6] Ansari, A. F., et al. "Chronos: Learning the Language of Time Series." \emph{Transactions on Machine Learning Research}, 2024. \url{https://github.com/amazon-science/chronos-forecasting}.
+
+\clearpage
+\appendix
+\section{Glossary of Acoustic and Data-Mining Terms}
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item One-third-octave band \& dB re $1\,\mu$Pa: Standard logarithmic pitch bins splitting the spectrum (13--20,000\,Hz) into 33 perceptual frequency bands, reported in underwater decibels relative to $1\,\mu\mathrm{Pa}$ ($+3$\,dB $\approx 2\times$ acoustic power; $+10$\,dB $= 10\times$ power).
+\item UTC vs.\ EDT: All hydrophone timestamps use Coordinated Universal Time (UTC). At Stellwagen Bank, local Eastern Daylight Time (EDT) is UTC$-4$\,h (so 15:00\,UTC = 11:00\,AM\,EDT; 04:00\,UTC = midnight\,EDT).
+\item \texttt{ship\_minutes}: Duration per hour ($0$--$60$) of vessel events identified by an acoustic detector. It is not a vessel count or an independent AIS track.
+\item Spectral tilt / slope: Whether a sound profile is weighted toward low bass bands (13--100\,Hz, negative slope) or higher mid/treble bands (1--20\,kHz, positive slope).
+\item Motif, mutual 10-NN graph, and isolation score: With candidate neighbors separated by $\ge 14$ days, motifs are the closest day pairs; a mutual 10-nearest-neighbor graph connects two days only if each is in the other's top 10; isolation is a day's mean distance to its 10 closest eligible neighbors.
+\item Acoustic masking: Loud ambient sound (e.g., wind or boat noise at 4\,kHz) drowning out animal vocalizations so automated detectors record fewer events without any real change in animal abundance.
+\item Welch PSD \& DC offset: Power Spectral Density (\texttt{dB re FS}$^2$/Hz) measures narrowband energy across fine 1\,Hz bins directly from raw \texttt{.flac} waveforms; DC offset measures mean voltage drift in the raw signal.
+\item LODO AUROC: Leave-One-Deployment-Out Area Under the ROC Curve evaluates classifier generalization by holding out an entire hydrophone deployment at a time so adjacent hours from the same deployment never leak between train and test folds.
+\item Quality flags (\texttt{Good} vs.\ \texttt{Unverified}): NOAA-assigned metadata flags indicating completed quality assurance (\texttt{Good}) vs.\ incomplete review (\texttt{Unverified} for \texttt{SB01\_11--13}).
+\end{itemize}
+
+\section{Data sources and preparation}
+The study uses NOAA--Navy SanctSound site SB01 at Stellwagen Bank. The original Colab notebook records downloading deployment-level hourly one-third-octave CSV products from NOAA's public Google Cloud archive and combining them using Python. The precise transformation from that combined download to the supplied \texttt{all.csv} was not independently verified. NOAA's SB01\_18 product description reports that hourly band levels are medians of at least 1,800 one-second values, expressed in dB relative to $1\,\mu$Pa.
+
+The acoustic input contains 886,809 long-format rows, 26,873 hourly spectra, 33 frequency bands and 18 deployments, spanning November 2018 through December 2021. We reject duplicate timestamp--frequency keys and incomplete observed spectra, preserve missing hours, and retain 1,101 UTC days with 24 consecutive hours in one deployment. The full regular calendar has 27,093 hours; the 220 absent acoustic hours are not filled.
+
+Vessel-event intervals are converted to detected minutes per hour, a derived measure that is not vessel count. Weather includes buoy 44013 wind, pressure and temperature and buoy 44098 wave measurements. Wind direction requires circular averaging; Parker's branch computes sine and cosine before hourly averaging. Air temperature and dew point have a long 2021 outage. Missing external weather or vessel measurements remain NaN rather than being replaced with zero.
+
+The animal audit compared 105 NetCDF products with the combined animal table. Daily whale products are collapsed to daily observations, dolphins remain hourly, and cod grunt events are converted by the team into hourly presence. Blue whales had zero detections in 745 covered days; zero detections do not demonstrate biological absence. Coverage differs by species and deployment. The audit also records a cod metadata anomaly and an hourly dolphin gap. See \path{docs/ANIMAL_AUDIT.md} and \path{docs/VESSEL_WEATHER_AUDIT.md}.
+
+\section{Acoustic representations and distance}
+For day $d$, let $L_d(h,f)$ be the recorded level for hour $h$ and band $f$, with $h=1,\ldots,24$ and $f=1,\ldots,33$. The level-sensitive representation subtracts the mean and divides by the standard deviation of each band across observed hours. The shape-only representation first subtracts the arithmetic mean of the 33 stored band levels within each hour, then standardizes each residual band across observed hours. The arithmetic mean of decibel values is a descriptive feature and is not a physically calculated broadband level.
+
+Each transformed day is flattened in time--frequency order. For comparison, Diurnal-Evolution subtracts each band's daily mean before standardizing the resulting deviations. For vectors $u,v\in\mathbb{R}^{792}$, distance is
+\[
+ d(u,v)=\sqrt{\frac{1}{792}\sum_{i=1}^{792}(u_i-v_i)^2}.
+\]
+Standardization makes this distance dimensionless. Candidate neighbors must be at least 14 calendar days apart. Motifs are closest eligible pairs; isolation is the mean distance to the ten nearest eligible days. The mutual 10-nearest-neighbor graph contains an edge only when both days select each other. Vessel, weather, animal, calendar and state variables do not enter either acoustic distance.
+
+\section{Hourly clustering baselines}
+The silhouette score measures how well points fit their assigned cluster compared with other clusters; larger values indicate better separation. The Davies--Bouldin score compares within-cluster spread with separation, while the adjusted Rand index measures agreement between cluster assignments. On standardized hourly spectra, PCA retained four components explaining 93.44\% of the variance. The K-means grid used $k=2,\ldots,8$, seeds 42, 123 and 2026, and ten initializations per run. Silhouette was evaluated on a fixed sample of 3,000 observations; inertia and Davies--Bouldin score used the full projected data. The largest mean sampled silhouette selected $k=2$: mean silhouette 0.3577, mean Davies--Bouldin score 1.0544, and mean pairwise adjusted Rand index 0.9936. The selected assignment contained 14,202 and 12,671 hours. These are exploratory, descriptive groups, not confirmed physical or biological states.
+
+An exploratory Gaussian mixture model used six components in the saved result. Its groups contain approximately 21.2\%, 24.2\%, 5.0\%, 32.2\%, 12.2\% and 5.2\% of hours. Its hourly objects and fitting method differ from the daily-distance analysis, so numerical scores and state labels should not be treated as directly comparable. See \path{notebooks/gmm_states.ipynb}.
+
+\section{Daily representations, clustering and sensitivity}
+Among 1,101 days, level and shape RMS distances chose the same rank-one neighbor for 21.3\% of days. Shape RMS versus shape cosine agreed for 40.3\%; shape RMS versus PCA-reduced shape RMS agreed for 76.7\%. The latter PCA representation retained 76 components and at least 90\% of variance. Absolute RMS values from 792- and 76-coordinate representations use different divisors and should not be directly compared.
+
+Across minimum temporal separations of 7, 14, 30 and 60 days, level--shape rank-one agreement ranged from 21.1\% to 22.5\%. Mean-isolation rank correlations ranged approximately 0.835--0.858 over $k\in\{5,10,20\}$ and the tested separations. For $k=10$ they ranged approximately 0.845--0.852. The mutual shape graph had a largest component of 691 days and 327 singleton components; neither property identifies a physical state.
+
+On daily shape PCA scores, the sampled K-means silhouette was 0.203 for $k=2$ and lower at the other tested values ($k=3,4,5,6,8$). Three DBSCAN settings each yielded one non-noise group, with approximately 59\%, 28\% and 7\% of days labeled noise. This limited sweep does not rule out structure under other representations or parameter choices.
+
+The fixed-block weekly comparison produced 148 complete non-overlapping seven-day objects. In the daily shape analysis, 54.5\% of nearest neighbors fell in the same or an adjacent calendar month, compared with 23.1\% for sampled eligible random days; the weekly proportion was 56.8\%. This descriptive baseline does not remove serial dependence, and daily and weekly windows use different sampling schemes.
+
+\section{Motif, season and deployment checks}
+The closest shape pair is November 27, 2021 and November 29, 2019, with distance 0.2831. Parker inspected six selected pairs. All 11 unique motif days in that selected set were at approximately the 86th--96th percentiles of available daily wind speeds. The median shape distance was 1.23 for same-season pairs and 0.83 among windy same-season pairs. Pairs were selected for closeness and are not independent validation data; these comparisons are consistent with, but do not prove, a wind-related soundscape.
+
+For the main report's dissimilar comparison, the reference was November 27, 2021. Among 125 eligible days within 30 days of the same time of year, after excluding three unverified deployments and one documented gap day, December 3, 2018 was farthest, with shape distance 1.6524. These exclusions were used for this illustrative selection, not for the original global nearest-neighbor results.
+
+A separate deployment sensitivity analysis matched the number of within- and cross-deployment candidate days and restricted them to within 30 days of the same time of year. The mean within-minus-cross nearest distance was $-0.0170$, with a deployment-bootstrap interval of $[-0.0276,-0.0051]$ across 18 deployments. Because each deployment spans a specific set of months and weather conditions, this 0.0170 difference combines seasonal and weather proximity with any hardware differences rather than isolating a pure calibration effect.
+
+\section{Past-only validation}
+Five chronological cutoffs were used. At each cutoff, the band scalers and frozen reference days were fitted or selected using only earlier data. The subsequent approximately six months were test days. The reference and test-day counts are shown below.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Cutoff & Reference days & Test days \\
+\midrule
+2019-07-01 & 219 & 181 \\
+2020-01-01 & 400 & 177 \\
+2020-07-01 & 577 & 181 \\
+2021-01-01 & 758 & 178 \\
+2021-07-01 & 936 & 165 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Full-data versus past-only isolation ranks had Spearman correlations of 0.96--1.00 for shape and 0.89--1.00 for level across splits. Shape top-ten overlap was 7--10 days. October 2, 2020 remained first in its split under both shape rankings; the July 2021 group remained highly ranked. The earliest test period had less than one year of history, so some seasonal patterns were novel to the reference archive. An online-reference variant also allowed earlier test-period days as candidates when sufficiently separated.
+
+The forward context-model regression trained ridge regression and HistGradientBoosting on 2019--2020 days (scored against training-set neighbors) and evaluated on 2021 days (scored against earlier reference days). Because those targets are constructed over different reference windows, split periods are not independent replications. This past-only procedure tests whether outlier rankings depend on seeing future dates; it does not identify the physical cause of an event. Separately, comparing ridge regression and HistGradientBoosting directly on 2021 isolation scores (both MAE 0.100) predicted targets computed over the entire 2018--2021 archive rather than strictly pre-2021 history, so it measures in-sample explanation from weather and vessels rather than real-time forecasting of unseen future days.
+
+\section{External context and robustness checks}
+For 949 days with at least 20 observed hours each of wind speed, wave height and vessel-detection minutes, a joint linear model standardized variables across the analysis sample and centered them within deployment-month. It yielded coefficients $-0.717$, $+0.118$ and $-0.109$, respectively. Deployment-bootstrap 95\% intervals were $[-0.828,-0.596]$, $[-0.029,0.254]$ and $[-0.197,-0.014]$. At a 24-hour coverage threshold, the ship interval included zero. The bootstrap resampled 18 deployments and remains sensitive to the small number of clusters.
+
+Across 931 adjacent-day pairs, unadjusted Spearman correlations of day-to-day changes in isolation with changes in wind, waves and ship minutes were $-0.641$, $-0.455$ and $-0.181$. Separately, a circular-shift permutation test (shifting series within contiguous deployment-month segments to break real-time alignment) produced unadjusted Monte Carlo $p$-values of 0.001 (wind), 0.032 (waves) and 0.003 (ships) across 872 days. After Bonferroni correction for three tests ($\alpha = 0.0167$), the wave association does not reach significance. Wrapping segment ends creates boundary artifacts and restricting to contiguous segments alters the sample, so neither procedure establishes causality.
+
+Daily animal sensitivity checks excluded days overlapping documented, parseable product-quality gaps and compared isolation and presence within deployment-month groups with at least five days and both detection values. After exclusions, coefficients ranged from about $-0.104$ to $0.049$ across five daily whale species, with varying sample sizes and coverage. Exploratory hourly-product summaries yielded within-month correlations of 0.282 for dolphins and 0.001 for derived cod presence. These results do not measure detector sensitivity or prove species absence; multiple comparisons, changing coverage and acoustic conditions can affect interpretation.
+
+\section{Targeted audio and quality assessment}
+Four original four-hour files were selected: two windows on the closest motif days and two windows on October 2, 2020. Approximate one-minute band levels were calculated from the audio, then compared with the hourly product over three complete UTC hours and 33 bands per file (99 band-hours per file).
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Selected window & Mean absolute difference (dB) & Correlation \\
+\midrule
+2019-11-29 motif & 0.42 & 0.998 \\
+2021-11-27 motif & 0.44 & 0.998 \\
+2020-10-02 early & 0.64 & 0.990 \\
+2020-10-02 later & 0.79 & 0.995 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These selected-window checks support correspondence between the audio-derived and hourly values; they are not independent detector-accuracy tests or validation of every hour. Full-spectrum follow-up analysis later pinpointed the early October 2 energy to 6.0--16.5\,Hz surges and the 08:09\,UTC burst to 386--392\,Hz (Section~K). NOAA metadata marked SB01\_11, SB01\_12 and SB01\_13 as unverified (quality review incomplete); October 2 is in SB01\_12. Manufacturer calibration sheets were located for selected recorders, but per-deployment calibration logs were not found in the archive. The two-site audio comparison supports a shared sound in the water for the October 2 event, although it does not identify the source or validate every measurement in the deployment.
+
+For the 400 Hz follow-up, seven event hours were compared at \texttt{SB01} and \texttt{SB02}, including examples from other recorders. One-second spectra were used to examine tone frequencies, and audio-derived band contrasts were compared with the hourly product. On October 2, the 21:00--22:00 UTC hour at \texttt{SB01} spans two consecutive files; it was compared with the simultaneous \texttt{SB02} recording. The October 2 and March 10 events showed matching tones and additional spectral lines at both sites, while some other events were not clearly detected at \texttt{SB02}. The top seven daily 400 Hz-band contrasts used recorder 67678214, which recorded 447 of the 1,101 complete days; this post-hoc association does not establish an instrument effect. NOAA's archive contained a 2017 factory calibration sheet for that recorder, but no deployment-specific calibration or maintenance records were found there. File links, coverage, and checksums are recorded in \path{results/audio_400hz/source_files.csv}; analysis details are in \path{docs/AUDIO_400HZ.md}.
+
+\section{Pretrained model and other exploratory outputs}
+Chronos-Bolt-Tiny was applied to each day's 24 arithmetic mean band-level values, not to the full 33-band matrix. The pooled embedding had 256 coordinates. Its rank-one neighbor agreed with Euclidean distance on the same simplified input for 5.2\% of days and with the full-spectrum level comparison for 2.5\%. These disagreements do not establish better performance, and the pretrained model's normalization and input representation differ from the transparent baseline.
+
+A separate exploratory pipeline tested gap-aware autocorrelations, sampled seven-day motif candidates, change-point scores, and an isolation-forest anomaly ranking on hourly summary features, alongside post-hoc contextual tables, an interactive timeline, and synthetic audio renderings (sonifications encoding analysis numbers rather than original hydrophone recordings). Because it uses sampled seven-day windows and different summary features from the 24$\times$33 daily matrices, those outputs are kept separate from the main findings.
+
+\section{Three-representation discovery and forensic verification}
+Extending the daily comparison framework in \path{src/daily_similarity.py} (\texttt{build\_diurnal\_vectors}) and \path{scripts/run_wow_discoveries.py} adds the Diurnal-Evolution representation, which subtracts each day's 24-hour mean per band before bandwise standardization. Across 1,101 complete days, rank-1 nearest-neighbor agreement ($\ge 14$-day separation) is 21.3\% (Level vs.\ Shape), 23.0\% (Level vs.\ Diurnal), and 10.6\% (Shape vs.\ Diurnal), while Diurnal-Evolution retains 0.969--0.998 past-only forward rank stability:
+
+\begin{table}[H]
+\centering
+\caption{Diurnal-Evolution forward-validation stability across five chronological splits.}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Split cutoff & Days in past & Isolation Spearman $\rho$ & Top-10 overlap \\
+\midrule
+2019-07-01 & 192 & 0.969 & 7 / 10 \\
+2020-01-01 & 358 & 0.988 & 9 / 10 \\
+2020-07-01 & 514 & 0.989 & 9 / 10 \\
+2021-01-01 & 697 & 0.995 & 10 / 10 \\
+2021-07-01 & 873 & 0.998 & 10 / 10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+External-context and targeted raw-audio checks in \path{scripts/run_wow_discoveries.py} and \path{scripts/run_three_angles.py} produced seven exploratory observations:
+\begin{itemize}[leftmargin=*,itemsep=2pt]
+\item 20\,kHz energy and vessel detections: Across all 26,873 hours, 83 hours exceed 95\,dB at 20\,kHz; 64 occur in calm winds ($<5\,\mathrm{m/s}$), and 64/64 (100\%) have \texttt{ship\_minutes} $>0$ (median 51.33\,min/hr).
+\item Biological shift-change and masking: Stratified by 4\,kHz background-noise quartiles, nighttime dolphin detections exceed daytime in quiet Q1 (33.66\% vs.\ 19.89\%), Q2 (27.85\% vs.\ 14.91\%), and Q3 (20.37\% vs.\ 13.62\%), before dropping in loud Q4 (9.06\% night vs.\ 11.92\% day).
+\item 2020 spring shipping--wind tradeoff: In March--May at \texttt{SB01}, acoustically detected \texttt{ship\_minutes} fell from 27.62 (2019) to 22.26 (2020) before rebounding to 32.74 (2021), with weekend traffic falling from 29.53 to 21.53 to 35.93\,min/hr and 63\,Hz falling from 89.81 to 87.96\,dB, while wind rose from 5.99 to 6.62\,m/s and 4\,kHz rose from 83.88 to 84.63\,dB.
+\item October 2 and 400\,Hz audio forensics: Full-spectrum (0--24\,kHz) Welch PSD analysis shows \texttt{01:31:15Z} on October 2 peaks at 6.0\,Hz (10--50\,Hz band $-59.99$\,dB vs.\ 350--450\,Hz $-90.23$\,dB), which has several possible explanations, including flow or electronics on unverified deployment \texttt{SB01\_12} (\texttt{dc\_offset} $\approx 0.01315$). Clip \texttt{04:07:15Z} is quiet (peak/median $2.3\times$, 60.0\,Hz). Clip \texttt{08:09:15Z} holds a 3.85\,s burst peaking at 387.0\,Hz ($557.7\times$ median envelope). Across all 26,873 hours, 22 hours exceed +5\,dB 400\,Hz contrast (20/22 verified \texttt{Good}; peak \texttt{2021-03-10 09:00 UTC} in \texttt{SB01\_14} at $+19.0$\,dB, 107.7\,dB), and 37/42 hours above +4\,dB occur at night/dawn.
+\item Cross-site comparison (SB01 vs.\ SB02 and SB03): Summer \texttt{200\,Hz} tables show the 15:00\,UTC peak and wider weekend swings across all three sites in these descriptive profiles: \texttt{SB01} (10.76\,dB weekday vs.\ 12.40\,dB weekend), \texttt{SB02} (4.33 vs.\ 4.83\,dB), and \texttt{SB03} (3.91 vs.\ 4.91\,dB). Simultaneously, on \texttt{2021-03-10 09:00 UTC}, \texttt{SB02\_14} also spiked $+5.60$\,dB at 400\,Hz during \texttt{SB01\_14}'s $+19.01$\,dB event, and on \texttt{2020-10-02 21:00 UTC}, both \texttt{SB02\_12} ($+1.55$\,dB) and \texttt{SB03\_12} ($+1.31$\,dB) ticked upward concurrently with \texttt{SB01\_12} ($+9.70$\,dB).
+\item Physical ground-truthing of verified \texttt{Good} raw FLACs: Examining the full 6-hour \texttt{SB01\_02} recording covering \texttt{2019-02-04 22:00 UTC} and the 4-hour \texttt{SB01\_14} recording covering \texttt{2021-03-10 09:00 UTC} (\path{scripts/run_three_angles.py}) shows a small mean digital offset (\texttt{-0.000298}) and quiet sub-10\,Hz energy (\texttt{-105.91\,dB}) on \texttt{2019-02-04} with a steady harmonic comb peaking at 1,678.0\,Hz (50\,ms burst ratio $1.21\times$), and a sustained 402.0\,Hz peak (\texttt{-55.13\,dB} in 350--450\,Hz, burst ratio $2.22\times$, clean 1--10\,Hz at \texttt{-80.8\,dB}) on \texttt{2021-03-10}. Notably, \texttt{dc\_offset} $\approx +0.013$ appears in both verified \texttt{SB01\_14} (\texttt{+0.01327}) and unverified \texttt{SB01\_12} (\texttt{+0.01315}) because both used recorder \texttt{67678214}.
+\item Automated Sensor-vs.-Nature evaluation: Leave-one-deployment-out logistic regression using purely spectral shape and hour-to-hour jump features (excluding wind, AIS, and raw 20\,kHz level) identifies calm 20\,kHz vessel blasts with AUROC = 0.9995 (20\,kHz minus 4\,kHz > +12\,dB gives 11/11 matches with the vessel labels used in this analysis; independent AIS validation is needed), and a calm bass-surge rule flags 1 hour across all 26,873 hours (October 2, 2020). By contrast, trying to predict which hours belong to an \texttt{Unverified} deployment (\texttt{SB01\_11--13}) rather than a \texttt{Good} deployment fails (\texttt{HistGradientBoostingClassifier} LODO AUROC = 0.3764), because most hours inside unverified deployments behave normally.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\IfFileExists{cross_site_and_verified_flac.png}{\includegraphics[width=.96\linewidth,height=.26\textheight,keepaspectratio]{cross_site_and_verified_flac.png}}{\IfFileExists{final_figures/cross_site_and_verified_flac.png}{\includegraphics[width=.96\linewidth,height=.26\textheight,keepaspectratio]{final_figures/cross_site_and_verified_flac.png}}{}}
+\caption{Supplementary cross-site and raw-audio forensic verification. (A) Summer 200\,Hz weekday-vs.-weekend shift peaks simultaneously at 15:00\,UTC across SB01, SB02, and SB03. (B) Top SB01 400\,Hz spikes compared against simultaneous hours at SB02/SB03 (showing concurrent band contrasts on 2021-03-10 09:00\,UTC and 2020-10-02 21:00\,UTC). (C) Full-spectrum Welch PSD comparing verified Good raw \texttt{.flac} recordings (2019-02-04 1,678\,Hz harmonic comb; 2021-03-10 402\,Hz peak) against October 2 unverified clips.}
+\end{figure}
+
+
+\section{Team contributions}
+Prachi Aswani: project integration, acoustic loading and validation, feature construction, PCA/K-means baseline, daily-distance comparisons (Level, Shape, and Diurnal-Evolution), shift-change and pandemic-paradox analyses, extended checks, and report/poster integration.
+
+Jacob Erard: animal-product audit, native-resolution tables, exploratory Gaussian mixture model, forward validation, and targeted original-audio and quality-record investigation.
+
+Parker Suzuki: vessel and weather audit, wind-direction handling, and motif/outlier context and season/wind comparisons.
+
+All three team members contributed to study design, discussion, interpretation, review, and the final presentation.
+
+
+\end{document}

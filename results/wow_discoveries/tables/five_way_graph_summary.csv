@@ -1,0 +1,6 @@
+representation,components,largest_component,singletons,pca_components
+Level + Euclidean,318,734,289,
+Shape + Euclidean,363,691,327,
+Shape + Cosine,217,858,195,
+Shape + PCA90,272,794,245,76.0
+Diurnal-Evolution,616,390,562,

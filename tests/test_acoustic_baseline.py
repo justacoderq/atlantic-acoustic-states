@@ -10,7 +10,7 @@ from src.features import build_interpretable_acoustic_features
 from src.poster_visuals import create_poster_snapshot, create_state_tone_sonification
 from src.preprocessing import standardize_acoustic_spectrum
 from src.rhythm import contiguous_segments, daily_acoustic_frame, discover_motifs
-from src.daily_similarity import build_complete_daily_windows, daily_distance_matrix
+from src.daily_similarity import build_complete_daily_windows, build_diurnal_vectors, daily_distance_matrix
 from src.temporal import summarize_state_dynamics
 
 
@@ -233,3 +233,12 @@ def test_daily_similarity_excludes_partial_days_and_shape_removes_loudness():
     shape = daily_distance_matrix(windows.shape_vectors)
     assert level[0, 1] > 0
     assert shape[0, 1] < 1e-10
+
+
+def test_diurnal_vectors_remove_static_daily_band_offsets():
+    rng = np.random.default_rng(7)
+    base_day = rng.normal(size=(24, 5))
+    offset_day = base_day + np.array([1.0, -3.0, 5.0, 0.5, 10.0])
+    diurnal = build_diurnal_vectors(np.stack([base_day, offset_day]))
+    dist = daily_distance_matrix(diurnal)
+    assert dist[0, 1] < 1e-10

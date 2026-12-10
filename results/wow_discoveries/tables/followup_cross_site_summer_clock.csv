@@ -1,0 +1,7 @@
+site,day_type,hours,swing_200hz_db,peak_hour_utc,trough_hour_utc
+SB01,Weekday,2052,10.76,15,5
+SB01,Weekend,816,12.4,15,4
+SB02,Weekday,2052,4.33,15,22
+SB02,Weekend,816,4.83,15,0
+SB03,Weekday,2050,3.91,15,23
+SB03,Weekend,816,4.91,15,23

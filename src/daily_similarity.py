@@ -67,6 +67,16 @@ def build_complete_daily_windows(observations: pd.DataFrame, spectrum: pd.DataFr
     return DailyWindows(metadata, level_vectors, shape_vectors, matrices)
 
 
+def build_diurnal_vectors(raw_matrices: np.ndarray) -> np.ndarray:
+    """Subtract each day's 33-band daily mean, isolating within-day 24h evolution."""
+    if raw_matrices.ndim != 3 or raw_matrices.shape[0] < 1:
+        raise ValueError("Expected 3D daily matrices (n_days, hours, bands).")
+    diurnal = raw_matrices - raw_matrices.mean(axis=1, keepdims=True)
+    n_days, n_hours, n_bands = diurnal.shape
+    scaled = StandardScaler().fit_transform(diurnal.reshape(-1, n_bands))
+    return scaled.reshape(n_days, n_hours * n_bands)
+
+
 def daily_distance_matrix(vectors: np.ndarray) -> np.ndarray:
     """Root-mean-square Euclidean distance between fixed-length daily objects."""
     if vectors.ndim != 2 or len(vectors) < 2:

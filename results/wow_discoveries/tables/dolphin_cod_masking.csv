@@ -1,0 +1,17 @@
+species,noise_quartile,period,count,detect_pct
+dolphins,Q1 (Quietest),Day (13-20 UTC),1458,19.89026063100137
+dolphins,Q1 (Quietest),Night (00-07 UTC),3018,33.66467859509609
+dolphins,Q2,Day (13-20 UTC),2421,14.911193721602645
+dolphins,Q2,Night (00-07 UTC),2050,27.853658536585368
+dolphins,Q3,Day (13-20 UTC),2658,13.61926260346125
+dolphins,Q3,Night (00-07 UTC),1816,20.37444933920705
+dolphins,Q4 (Loudest),Day (13-20 UTC),2382,11.922753988245171
+dolphins,Q4 (Loudest),Night (00-07 UTC),2076,9.05587668593449
+atlantic_cod,Q1 (Quietest),Day (13-20 UTC),787,2.9224904701397714
+atlantic_cod,Q1 (Quietest),Night (00-07 UTC),1529,1.7004578155657293
+atlantic_cod,Q2,Day (13-20 UTC),1484,1.6846361185983827
+atlantic_cod,Q2,Night (00-07 UTC),1292,1.5479876160990713
+atlantic_cod,Q3,Day (13-20 UTC),1845,3.3062330623306235
+atlantic_cod,Q3,Night (00-07 UTC),1395,2.2222222222222223
+atlantic_cod,Q4 (Loudest),Day (13-20 UTC),1906,1.888772298006296
+atlantic_cod,Q4 (Loudest),Night (00-07 UTC),1824,1.5350877192982455

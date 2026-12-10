@@ -1,0 +1,19 @@
+deployment,recorder_serial,quality_flag,quality_details,data_comment,metadata_file
+SB01_01,1678032935,Good,"Small data gaps between files: SanctSound_SB01_01_1678032935_190127112807 & SanctSound_SB01_01_1678032935_190127142623_Post-clip, SanctSound_SB01_01_1678032935_190128082616 & SanctSound_SB01_01_1678032935_190128101938_Post-clip",,data/audio_samples/metadata/SanctSound_SB01_01.json
+SB01_02,671404073,Good,,,data/audio_samples/metadata/SanctSound_SB01_02.json
+SB01_03,1677778970,Good,,,data/audio_samples/metadata/SanctSound_SB01_03.json
+SB01_04,1678032935,Good,,,data/audio_samples/metadata/SanctSound_SB01_04.json
+SB01_05,67678214,Good,,,data/audio_samples/metadata/SanctSound_SB01_05.json
+SB01_06,1677758490,Good,Gap in data from 10/30/2019 13:31:37 to 10/30/2019 13:33:27.,,data/audio_samples/metadata/SanctSound_SB01_06.json
+SB01_07,67403784,Good,,,data/audio_samples/metadata/SanctSound_SB01_07.json
+SB01_08,67678214,Good,,,data/audio_samples/metadata/SanctSound_SB01_08.json
+SB01_09,67403784,Good,,,data/audio_samples/metadata/SanctSound_SB01_09.json
+SB01_10,67678214,Good,,,data/audio_samples/metadata/SanctSound_SB01_10.json
+SB01_11,67403784,Unverified,,Data recorded with High Gain Setting.,data/audio_samples/metadata/SanctSound_SB01_11.json
+SB01_12,67678214,Unverified,,Data recorded with High Gain Setting.,data/audio_samples/metadata/SanctSound_SB01_12.json
+SB01_13,67403784,Unverified,,Data recorded with High Gain Setting.,data/audio_samples/metadata/SanctSound_SB01_13.json
+SB01_14,67678214,Good,,Data recorded with High Gain setting.,data/audio_samples/metadata/SanctSound_SB01_14.json
+SB01_15,67403784,Good,,Data recorded with High Gain setting.,data/audio_samples/metadata/SanctSound_SB01_15.json
+SB01_16,67678214,Good,,Data recorded with High Gain setting.,data/audio_samples/metadata/SanctSound_SB01_16.json
+SB01_17,67403784,Good,,Data recorded with High Gain setting.,data/audio_samples/metadata/SanctSound_SB01_17.json
+SB01_18,67678214,Good,,Data recorded with High Gain setting.,data/audio_samples/metadata/SanctSound_SB01_18.json

@@ -1,0 +1,114 @@
+\documentclass{article}
+\usepackage[paperwidth=36in,paperheight=24in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{helvet,graphicx,array,booktabs,amsmath,tikz,xcolor}
+\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{arrows.meta}
+\pagestyle{empty}
+\definecolor{navy}{HTML}{0B3047}
+\definecolor{deep}{HTML}{103B4C}
+\definecolor{teal}{HTML}{087F82}
+\definecolor{aqua}{HTML}{DAEFEA}
+\definecolor{pale}{HTML}{F2F8F6}
+\definecolor{sand}{HTML}{F8F4E9}
+\definecolor{coral}{HTML}{E66E4E}
+\definecolor{ink}{HTML}{193444}
+\newcommand{\body}{\fontsize{27}{33}\selectfont\color{ink}}
+\newcommand{\smallbody}{\fontsize{23}{28}\selectfont\color{ink}}
+\newcommand{\tinybody}{\fontsize{19}{23}\selectfont\color{ink}}
+\newcommand{\panel}[4]{\node[anchor=north west,inner sep=0pt] at (#1,#2) {\begin{minipage}[t]{#3}#4\end{minipage}};}
+\newcommand{\sectionbar}[3]{\fill[#3,rounded corners=4pt] (#1,#2-0.47) rectangle (#1+10.85,#2);}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)},x=1in,y=1in]
+\fill[white] (0,0) rectangle (36,24);
+% A nautical sound-wave seam, echoing the themed border in the example poster.
+\fill[navy] (0,23.82) rectangle (36,24);
+\draw[teal,line width=3pt,samples=240,domain=0.5:35.5] plot (\x,{23.66+0.045*sin(deg(\x*1.65))});
+\node[anchor=north west,inner sep=0pt] at (.56,23.40) {\includegraphics[width=3.5in,height=3.0in,keepaspectratio]{ocean_badge.png}};
+\panel{4.05}{23.32}{22.2in}{
+{\fontsize{30}{34}\selectfont\bfseries\color{teal}WHAT DOES A DAY IN THE ATLANTIC SOUND LIKE?}\par\vspace{.10in}
+{\fontsize{58}{64}\selectfont\bfseries\color{navy}The Secret Rhythm\\of the Ocean}\par\vspace{.11in}
+{\fontsize{24}{30}\selectfont\color{ink}Prachi Aswani \quad|\quad Jacob Erard \quad|\quad Parker Suzuki\\University of Utah \textbullet\ Data Mining}}
+% The invitation is honest: the audio is played at the booth, not an untested QR link.
+\fill[coral,rounded corners=12pt] (27.0,20.55) rectangle (35.4,23.23);
+\panel{27.42}{22.88}{7.5in}{{\fontsize{41}{46}\selectfont\bfseries\color{white}STOP \& LISTEN}\par\vspace{.14in}
+{\fontsize{25}{30}\selectfont\color{white}Two sites. One ocean moment.\\Ask us for the audio demo.}}
+\draw[teal,line width=3pt] (.55,20.28) -- (35.45,20.28);
+
+% Column 1: template problem, research questions, data, ethics.
+\sectionbar{.65}{19.98}{navy}
+\panel{.90}{19.91}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}01  PROBLEM \& RESEARCH QUESTIONS}}
+\panel{.80}{19.27}{10.40in}{\body
+Ocean sound is a mixture of wind, vessels, animals and other sources. We ask:\par\vspace{.12in}
+\textbf{1.} Which days sound alike?\\[.08in]
+\textbf{2.} Does the definition of similarity change the answer?\\[.08in]
+\textbf{3.} Can we investigate an unusual day in the original audio?}
+
+\sectionbar{.65}{15.47}{teal}
+\panel{.90}{15.40}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}02  DATA \& STUDY LOCATION}}
+\node[anchor=north west,inner sep=0pt] at (.8,14.78) {\includegraphics[width=4.1in,height=4.15in,keepaspectratio]{noaa_stellwagen_map.jpg}};
+\panel{5.12}{14.77}{5.98in}{\smallbody
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}p{2.3in}p{3.4in}@{}}
+\textbf{Place} & Stellwagen Bank\\\midrule
+\textbf{Source} & NOAA SanctSound\\
+\textbf{Years} & 2018--2021\\
+\textbf{Hourly records} & 26,873\\
+\textbf{Bands/hour} & 33\\
+\textbf{Complete days} & 1,101\\
+\end{tabular}}
+\panel{.85}{10.47}{10.35in}{\tinybody NOAA map. Main analysis: site SB01; selected follow-up: SB02. Weather, vessel and animal detections provide context.}
+
+\sectionbar{.65}{9.30}{navy}
+\panel{.90}{9.23}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}03  OBJECT REPRESENTATION}}
+\panel{.85}{8.66}{10.3in}{\smallbody One day is a \textbf{24 $\times$ 33 matrix}: hours across, frequency bands down. Color shows recorded sound level.}
+\node[anchor=north west,inner sep=0pt] at (.91,7.27) {\includegraphics[width=10.15in,height=3.55in,keepaspectratio]{example_daily_matrix.png}};
+\panel{.85}{3.65}{10.3in}{\tinybody Real example: October 2, 2020. A band is a range of frequencies, not a single tone.}
+
+% Column 2: course topics and visual methods, then key result.
+\sectionbar{12.60}{19.98}{navy}
+\panel{12.85}{19.91}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}04  METHODS: DISTANCE \& k-NN}}
+\panel{12.82}{19.30}{10.4in}{\smallbody Transform each day in three ways, then compare the resulting 792 values.}
+\node[anchor=north west,inner sep=0pt] at (12.83,17.96) {\begin{tikzpicture}[x=1in,y=1in,>=Stealth,every node/.style={font=\fontsize{22}{26}\selectfont\sffamily}]
+\node[draw=teal,fill=pale,rounded corners=7pt,minimum width=2.1in,minimum height=.75in,align=center,text=navy] (day) at (1.1,0) {daily\\matrix};
+\node[draw=teal,fill=aqua,rounded corners=6pt,minimum width=2.45in,minimum height=.52in,text=navy] (level) at (4.85,.80) {level};
+\node[draw=teal,fill=aqua,rounded corners=6pt,minimum width=2.45in,minimum height=.52in,text=navy] (shape) at (4.85,0) {shape};
+\node[draw=teal,fill=aqua,rounded corners=6pt,minimum width=2.45in,minimum height=.52in,text=navy] (time) at (4.85,-.80) {daily timing};
+\node[draw=coral,fill=sand,rounded corners=7pt,minimum width=2.20in,minimum height=.78in,align=center,text=navy] (out) at (8.8,0) {distance\\+ neighbors};
+\foreach \v in {level,shape,time}{\draw[->,line width=2.5pt,teal] (day.east)--(\v.west);\draw[->,line width=2.5pt,teal] (\v.east)--(out.west);}
+\end{tikzpicture}};
+\panel{12.82}{15.72}{10.4in}{\smallbody \textbf{Level} keeps sound-level differences. \textbf{Shape} removes an hourly offset to compare relative bands. \textbf{Daily timing} compares changes within each day.}
+
+\sectionbar{12.60}{13.76}{teal}
+\panel{12.85}{13.69}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}05  RESULTS: WHICH DAYS MATCH?}}
+\panel{12.82}{13.08}{10.4in}{\smallbody We find each day's nearest neighbor using RMS Euclidean distance. Neighbors are at least 14 days apart.}
+\node[anchor=north west,inner sep=0pt] at (12.84,11.66) {\includegraphics[width=10.3in,height=3.45in,keepaspectratio]{neighbor_agreement.png}};
+\fill[coral,rounded corners=6pt] (12.76,6.37) rectangle (23.23,8.09);
+\panel{13.05}{7.86}{9.9in}{{\fontsize{31}{36}\selectfont\bfseries\color{white}21.3\% SAME NEAREST DAY}\par\vspace{.06in}{\fontsize{23}{28}\selectfont\color{white}when level and shape are compared. The representation changes the match.}}
+\panel{12.82}{5.98}{10.4in}{\smallbody \textbf{Motifs:} closest day pairs. \textbf{Outliers:} large mean distance to the 10 closest days.\par\vspace{.1in}
+Shape-only isolation ranks remained similar using only earlier reference days (Spearman $0.96$--$1.00$).}
+
+% Column 3: the audio-based finding and course template conclusion / ethics.
+\sectionbar{24.55}{19.98}{navy}
+\panel{24.80}{19.91}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}06  OUTLIER INVESTIGATION}}
+\panel{24.78}{19.31}{10.35in}{\body \textbf{One mystery, two hydrophones.}\\[.06in]
+The most unusual shape-only day was October 2, 2020. A 400 Hz-band contrast raised a question: sound in the water or a recorder artifact?}
+\node[anchor=north west,inner sep=0pt] at (24.85,16.90) {\includegraphics[width=10.12in,height=4.35in,keepaspectratio]{matched_spectra.png}};
+\panel{24.78}{12.48}{10.35in}{\tinybody Two simultaneous 60-second recordings, March 10, 2021, 09:19:42 UTC. Both sites show a peak near 402 Hz. Each spectrum is normalized separately; heights do not compare absolute sound levels.}
+\panel{24.78}{10.88}{10.35in}{\smallbody On October 2, both sites also recorded similar tones near 432 Hz. This supports a shared sound in the water for those events. \textbf{Its source remains unknown.}}
+
+\sectionbar{24.55}{8.94}{teal}
+\panel{24.80}{8.87}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}07  LIMITS \& ETHICS}}
+\panel{24.78}{8.25}{10.35in}{\smallbody A detection is not an animal count, and a missing detection does not prove absence. The October 2 deployment was \textbf{unverified}: its quality review was incomplete. Patterns and weather comparisons are observational.}
+
+\sectionbar{24.55}{5.64}{navy}
+\panel{24.80}{5.57}{10.35in}{{\fontsize{28}{32}\selectfont\bfseries\color{white}08  TAKEAWAY}}
+\panel{24.78}{4.96}{10.35in}{\smallbody The way we define similarity changes what we discover. Audio and a second site help us test an outlier without pretending to know its source.}
+
+% Compact template-style acknowledgements and references.
+\fill[aqua,rounded corners=5pt] (.65,.54) rectangle (35.4,2.35);
+\node[anchor=west,inner sep=0pt] at (.92,1.45) {\includegraphics[width=1.3in,height=1.3in,keepaspectratio]{noaa_logo.png}};
+\panel{2.52}{2.05}{31.9in}{\tinybody \textbf{ACKNOWLEDGMENTS \& SOURCES} \quad National Oceanic and Atmospheric Administration, U.S. Department of Commerce, and the U.S. Navy: SanctSound recordings and NOAA Stellwagen map. Raw audio: doi.org/10.25921/saca-sp25. Map: stellwagen.noaa.gov/pgallery/maps.html. NOAA data attribution does not imply endorsement. Generated badge is an illustration, not an identification of the sound.}
+\draw[teal,line width=2.5pt,samples=220,domain=.7:35.3] plot (\x,{.27+0.04*sin(deg(\x*1.65))});
+\end{tikzpicture}\null
+\end{document}

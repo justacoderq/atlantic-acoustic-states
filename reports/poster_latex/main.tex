@@ -1,0 +1,105 @@
+\documentclass{article}
+\usepackage[paperwidth=36in,paperheight=24in,margin=0in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{tikz,graphicx,array,booktabs,amsmath,xcolor}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\pagestyle{empty}
+\definecolor{navy}{HTML}{123A54}
+\definecolor{teal}{HTML}{087E82}
+\definecolor{seafoam}{HTML}{DDEFEA}
+\definecolor{lightblue}{HTML}{EAF4F7}
+\definecolor{sand}{HTML}{F5F4EC}
+\definecolor{ink}{HTML}{18323E}
+\newcommand{\body}{\fontsize{25}{31}\selectfont\color{ink}}
+\newcommand{\smallbody}{\fontsize{21}{26}\selectfont\color{ink}}
+\newcommand{\captiontext}{\fontsize{19}{23}\selectfont\color{ink}}
+\newcommand{\heading}[1]{{\fontsize{34}{40}\selectfont\bfseries\color{navy}#1}\par\vspace{0.08in}\color{teal}\rule{10.65in}{2pt}\par\vspace{0.13in}}
+\newcommand{\block}[4]{\node[anchor=north west,inner sep=0pt] at (#1,#2) {\begin{minipage}[t]{#3}\body #4\end{minipage}};}
+\begin{document}
+\begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)},x=1in,y=1in]
+% White canvas, ocean-inspired linework, and generous outer margin.
+\fill[white] (0,0) rectangle (36,24);
+\fill[navy] (0,23.82) rectangle (36,24);
+\draw[teal,line width=3pt] (0.55,21.92) -- (35.45,21.92);
+\node[anchor=north west,inner sep=0pt] at (0.65,23.48) {\begin{minipage}{23.5in}
+{\fontsize{57}{61}\selectfont\bfseries\color{navy}The Secret Rhythm of the Ocean}\par\vspace{0.02in}
+{\fontsize{27}{31}\selectfont\color{teal}Finding recurring patterns in Atlantic soundscapes}\par\vspace{0.01in}
+{\fontsize{21}{24}\selectfont\color{ink}Prachi Aswani \quad | \quad Jacob Erard \quad | \quad Parker Suzuki \quad \textbullet\quad University of Utah \quad \textbullet\quad Data Mining}
+\end{minipage}};
+\node[anchor=north east,inner sep=0pt] at (35.3,23.54) {\includegraphics[width=8.9in,height=1.42in,keepaspectratio]{ocean_illustration.png}};
+
+% LEFT: research question, source, and actual example day.
+\block{0.68}{21.62}{10.65in}{\heading{RESEARCH QUESTIONS}
+\textbf{1.} When do ocean days sound alike?\\[0.08in]
+\textbf{2.} How does our definition of similarity change the matches?\\[0.08in]
+\textbf{3.} What makes a day unusual, and can we check the sound?}
+\block{0.68}{18.65}{10.65in}{\heading{DATA \& STUDY LOCATION}}
+\node[anchor=north west,inner sep=0pt] at (0.68,17.85) {\includegraphics[width=4.35in,height=4.35in,keepaspectratio]{noaa_stellwagen_map.jpg}};
+\block{5.32}{17.80}{5.88in}{\smallbody
+\renewcommand{\arraystretch}{1.38}
+\begin{tabular}{@{}p{2.35in}p{3.28in}@{}}
+\textbf{Archive} & NOAA SanctSound\\\midrule
+\textbf{Site} & SB01, Stellwagen Bank\\
+\textbf{Dates} & 2018--2021\\
+\textbf{Observations} & 26,873 hours\\
+\textbf{Frequency} & 33 bands per hour\\
+\textbf{Day objects} & 1,101 complete days\\
+\textbf{Context} & Wind, waves, vessels, animals\\
+\end{tabular}}
+\block{0.68}{13.18}{10.65in}{\captiontext Map: NOAA Stellwagen Bank National Marine Sanctuary. SB01 is the primary site; SB02 provides a selected audio comparison.}
+\block{0.68}{12.35}{10.65in}{\heading{OBJECT: ONE DAY = A MATRIX}
+Each column is an hour; each row is a frequency band. Color shows measured sound level.}
+\node[anchor=north west,inner sep=0pt] at (0.75,10.47) {\includegraphics[width=10.45in,height=3.72in,keepaspectratio]{example_daily_matrix.png}};
+\block{0.68}{6.68}{10.65in}{\smallbody Example: October 2, 2020. One complete day has \textbf{24 $\times$ 33 = 792} values. A frequency band is a range of pitches, not one precise tone.}
+
+% MIDDLE: methods and the representation result.
+\block{12.67}{21.62}{10.65in}{\heading{DATA MINING METHODS}
+\smallbody Compare the same day through three representations:}
+\node[anchor=north west,inner sep=0pt] at (12.66,20.25) {\begin{tikzpicture}[x=1in,y=1in,>=Stealth, every node/.style={font=\fontsize{21}{25}\selectfont\sffamily}]
+\node[draw=teal,fill=lightblue,rounded corners=7pt,minimum width=2.4in,minimum height=.70in,align=center,text=navy] (d) at (1.35,0) {24 $\times$ 33\\daily matrix};
+\node[draw=teal,fill=seafoam,rounded corners=7pt,minimum width=2.65in,minimum height=.48in,align=center,text=navy] (l) at (5.1,.75) {Level};
+\node[draw=teal,fill=seafoam,rounded corners=7pt,minimum width=2.65in,minimum height=.48in,align=center,text=navy] (s) at (5.1,0) {Shape};
+\node[draw=teal,fill=seafoam,rounded corners=7pt,minimum width=2.65in,minimum height=.48in,align=center,text=navy] (t) at (5.1,-.75) {Daily timing};
+\node[draw=navy,fill=sand,rounded corners=7pt,minimum width=2.3in,minimum height=.72in,align=center,text=navy] (n) at (9.0,0) {RMS distance\\+ neighbors};
+\draw[->,line width=2pt,teal] (d.east) -- (l.west); \draw[->,line width=2pt,teal] (d.east) -- (s.west); \draw[->,line width=2pt,teal] (d.east) -- (t.west);
+\draw[->,line width=2pt,teal] (l.east) -- (n.west); \draw[->,line width=2pt,teal] (s.east) -- (n.west); \draw[->,line width=2pt,teal] (t.east) -- (n.west);
+\end{tikzpicture}};
+\block{12.67}{18.04}{10.65in}{\smallbody
+\textbf{Level} retains the recorded levels. \textbf{Shape} compares relative bands after removing an hourly offset. \textbf{Daily timing} compares within-day changes after removing each band's daily mean.}
+\block{12.67}{15.95}{10.65in}{\heading{DISTANCE \& NEAREST NEIGHBORS}
+\smallbody RMS Euclidean distance summarizes differences across 792 values. Smaller distance means a closer match. Candidate days are at least 14 days apart.}
+\node[anchor=north west,inner sep=0pt] at (12.78,14.12) {\includegraphics[width=10.35in,height=3.05in,keepaspectratio]{neighbor_agreement.png}};
+\block{12.67}{11.00}{10.65in}{\smallbody \textbf{Finding:} Level and shape chose the same closest day only \textbf{21.3\%} of the time. A match depends on which features the distance preserves.}
+\block{12.67}{9.35}{10.65in}{\heading{MOTIFS \& OUTLIER DETECTION}
+\smallbody \textbf{Motif:} a close pair of eligible days.\\[0.08in]
+\textbf{Isolation:} mean distance to the 10 nearest eligible days; larger values indicate fewer close matches.\\[0.08in]
+\textbf{Validation:} fit scaling and neighbors on earlier data only. Shape-only ranking agreement: \textbf{0.96--1.00} across five splits.}
+\block{12.67}{5.97}{10.65in}{\captiontext We also tried PCA, K-means, DBSCAN, and a pretrained time-series embedding. The exploratory cluster settings gave broad groups; no labeled ground truth established a superior embedding.}
+
+% RIGHT: two-site verification, limitations, and the takeaway.
+\block{24.65}{21.62}{10.65in}{\heading{A MYSTERY IN TWO RECORDINGS}
+\smallbody The most isolated shape-only day was \textbf{October 2, 2020}. Its 400 Hz band stood out from adjacent bands. Was the pattern a sound in the water or an instrument artifact?}
+\node[anchor=north west,inner sep=0pt] at (24.70,19.05) {\includegraphics[width=10.45in,height=6.25in,keepaspectratio]{two_sites.png}};
+\block{24.65}{12.78}{10.65in}{\captiontext March 10, 2021, 09:00--10:00 UTC: SB01 and SB02, about 25 km apart, recorded a tone near 402 Hz. Color scales differ between spectrograms. The lower plot compares 400 Hz-band contrast over time.}
+\block{24.65}{10.76}{10.65in}{\smallbody On October 2, both sites also recorded similar tones near 432 Hz in the same hour. These two comparisons support a shared sound in the water; \textbf{the source is unknown}.}
+\block{24.65}{8.80}{10.65in}{\heading{LIMITS \& WHAT WE LEARNED}
+\smallbody Similarity is a modeling choice. Sound and detection patterns are observational, and a missed animal detection is not proof of absence. NOAA marked the October 2 deployment \textbf{unverified}: quality review was incomplete.}
+
+% Footer credit remains clearly separated from visual identity and endorsement.
+\fill[seafoam] (0.62,0.72) rectangle (35.38,3.75);
+\node[anchor=north west,inner sep=0pt] at (0.95,3.35) {\begin{minipage}{21.7in}
+{\fontsize{32}{38}\selectfont\bfseries\color{navy}THE TAKEAWAY}\par\vspace{.10in}
+{\fontsize{26}{32}\selectfont\color{ink}Changing the representation changes what the ocean looks like to a data-mining algorithm. Original audio and a second site help turn an outlier into a testable question.}
+\end{minipage}};
+\node[anchor=north west,inner sep=0pt] at (23.0,3.35) {\includegraphics[width=1.45in,height=1.45in,keepaspectratio]{noaa_logo.png}};
+\node[anchor=north west,inner sep=0pt] at (24.7,3.35) {\begin{minipage}{10.25in}\captiontext
+\textbf{Data and map:} National Oceanic and Atmospheric Administration, U.S. Department of Commerce; NOAA--U.S. Navy SanctSound.\\
+Raw audio: doi.org/10.25921/saca-sp25\\
+Map: stellwagen.noaa.gov/pgallery/maps.html\\
+Data source credit; NOAA endorsement is not implied.
+\end{minipage}};
+\end{tikzpicture}
+\null
+\end{document}

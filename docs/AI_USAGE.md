@@ -93,3 +93,22 @@ Tool: Claude Code (Claude Opus 5.5).
   `scripts/build_animal_tables.py`, `docs/ANIMAL_AUDIT.md`,
   `notebooks/gmm_states.ipynb`, and their generated outputs. The exploratory
   GMM result still requires team review before it supports a final conclusion.
+
+## 2026-12-08: Three-representation discovery, Oct 2 audio forensics, report & 3×2 ft poster integration (Prachi Aswani)
+
+Tool: Gemini Antigravity (approved by Professor Phillips).
+
+- **What AI did:** Added `build_diurnal_vectors` to `src/daily_similarity.py` (with unit test in `tests/test_acoustic_baseline.py`), implemented `scripts/run_wow_discoveries.py` and `scripts/run_three_angles.py` (generating the five-way neighbor comparison, equal-volume opposites/twins, Ocean Shift-Change Clock + 4 kHz masking check, COVID-19 Spring 2020 wind-masked shipping paradox, four anomaly archetypes, cross-site `SB02`/`SB03` verification, raw `.flac` checks on `2019-02-04`, `2020-10-02`, and `2021-03-10`, and Leave-One-Deployment-Out acoustic-only classifier checks), updated `reports/FINAL_REPORT_GOOGLE_DOCS.md`, `reports/PROJECT_APPENDIX.tex`, `scripts/build_full_report_latex.py`, `docs/POSTER_OUTLINE_WORKING.md`, and created `scripts/build_poster_3x2ft.py`.
+- **Verification:** All headline numbers, audio measurements, LaTeX PDF page counts (`<=12` pages main body), poster geometry (`36 × 24 in`), and pytest checks were executed and verified directly against the repository scripts and output files.
+
+## December 2026: Report and poster support
+
+Tool: OpenAI Codex, with instructor approval as relayed by the team.
+
+- Assisted with the October 2 exploratory analysis, the second-site comparison,
+  report wording, LaTeX packaging, poster layouts, result figures, and an offline
+  listening demo based on Jacob's audio excerpts. Generated decorative ocean
+  illustrations for the poster; those are not recordings or evidence of a source.
+- The report and poster include observational findings and unresolved source and
+  calibration questions. Their interpretations and the final submitted work
+  remain the team's responsibility.

@@ -1,0 +1,256 @@
+\documentclass[12pt]{article}
+\usepackage[paperwidth=36in,paperheight=24in,margin=0.45in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,graphicx,booktabs,array,enumitem}
+\usepackage[most]{tcolorbox}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc}
+\usepackage{xcolor}
+
+% Clean Nautical White-Theme Palette (inspired by Baseball poster theming + U of U crest)
+\definecolor{Navy}{HTML}{0B2545}
+\definecolor{Teal}{HTML}{0E7490}
+\definecolor{Coral}{HTML}{D97706}
+\definecolor{Crimson}{HTML}{B91C1C}
+\definecolor{UtahRed}{HTML}{CC0000}
+\definecolor{IceBlue}{HTML}{F0F9FF}
+\definecolor{WarmSand}{HTML}{FFFBEB}
+\definecolor{SoftSlate}{HTML}{F8FAFC}
+\definecolor{BorderGray}{HTML}{CBD5E1}
+\definecolor{Ink}{HTML}{0F172A}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\graphicspath{{reports/final_figures/}{reports/poster_assets/}{final_figures/}{poster_assets/}{./}}
+
+% Consistent white-background box style with bold ocean-colored title stripe
+\tcbset{
+  posterbox/.style={
+    colback=white,
+    colframe=#1,
+    coltitle=white,
+    colbacktitle=#1,
+    fonttitle=\bfseries\Large,
+    boxrule=2.2pt,
+    arc=6pt,
+    left=10pt, right=10pt, top=8pt, bottom=8pt,
+    toptitle=6pt, bottomtitle=6pt,
+    before skip=0pt, after skip=10pt
+  }
+}
+
+\begin{document}
+\color{Ink}
+
+% ================= TOP OCEAN WAVE & SONAR SEAM BORDER (Baseball-style thematic trim) =================
+\noindent\begin{tikzpicture}[x=1in,y=1in]
+  \fill[Navy] (0,0.18) rectangle (35.0,0.29);
+  \fill[Coral] (0,0.10) rectangle (35.0,0.145);
+  \draw[Teal, line width=2.5pt, smooth, samples=160, domain=0.05:34.95]
+    plot (\x, {0.035 + 0.03*sin(deg(\x*1.6))});
+\end{tikzpicture}
+
+\vspace{6pt}
+
+% ================= HEADER BAND (White bg, U of U crest, Ocean Emblem, Big Sans Title) =================
+\noindent\begin{minipage}[c]{2.8in}
+  \centering
+  \begin{tikzpicture}[scale=1.05]
+    % Clean geometric University of Utah Block U emblem
+    \fill[UtahRed, rounded corners=4pt] (0,0) rectangle (1.65,1.65);
+    \fill[white, rounded corners=2pt] (0.28,0.28) rectangle (0.64,1.38);
+    \fill[white, rounded corners=2pt] (1.01,0.28) rectangle (1.37,1.38);
+    \fill[white, rounded corners=2pt] (0.28,0.28) rectangle (1.37,0.62);
+    \fill[UtahRed] (0.18,1.26) rectangle (0.74,1.44);
+    \fill[UtahRed] (0.91,1.26) rectangle (1.47,1.44);
+    \fill[white] (0.22,1.28) rectangle (0.70,1.42);
+    \fill[white] (0.95,1.28) rectangle (1.43,1.42);
+  \end{tikzpicture}\\[4pt]
+  {\bfseries\large\color{Navy} CS 6/5140 / DS 4140}\\
+  {\normalsize\color{Teal} Fall 2026 $\cdot$ Data Mining}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{27.4in}
+  \centering
+  {\fontsize{38}{44}\selectfont\bfseries\color{Navy} The Secret Rhythm of the Ocean: Finding Recurring Patterns in Atlantic Soundscapes}\\[10pt]
+  {\fontsize{21}{26}\selectfont\color{Ink} Prachi Aswani, Jacob Erard, and Parker Suzuki \quad $\cdot$ \quad University of Utah}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{4.2in}
+  \centering
+  \includegraphics[height=2.05in,keepaspectratio]{ocean_acoustic_emblem.jpg}
+\end{minipage}
+
+\vspace{8pt}
+
+% ===================================== 3-COLUMN BODY =====================================
+\noindent
+% ------------------------- COLUMN 1 (LEFT): PROBLEM, QUESTIONS, DATA TABLE, MAP -------------------------
+\begin{minipage}[t]{11.15in}
+
+  % Research Questions (image2.jpg style!)
+  \begin{tcolorbox}[posterbox=Navy, title={Research Questions \& Motivation}]
+    {\large Clustering raw ocean volume rediscovers storms. Holding weather, ships, and wildlife out of distances, we ask:
+    \begin{enumerate}[leftmargin=18pt, itemsep=3pt, topsep=4pt]
+      \item \textbf{Representation:} Does comparing \emph{Volume}, \emph{Shape}, or \emph{Daily Clock} find the same matching days?
+      \item \textbf{Hidden Clocks:} What human schedules, pandemic shifts, and animal masking hide under wind?
+      \item \textbf{Forensic Validation:} Are extreme 400\,Hz anomalies instrument glitches or real underwater sound?
+    \end{enumerate}}
+  \end{tcolorbox}
+
+  % Top-left Cutaway Diagram + Daily Matrix Object (image2.jpg top-left style!)
+  \begin{tcolorbox}[posterbox=Teal, title={Data Object: Complete $24\times 33$ UTC Daily Matrices}]
+    \begin{minipage}[c]{4.4in}
+      \centering
+      \includegraphics[width=4.3in,height=3.95in,keepaspectratio]{stellwagen_mooring_art.jpg}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{6.1in}
+      {\large
+      \textbf{26,873 hours} $\times$ \textbf{33 pitch bands} (13\,Hz--20\,kHz) at Stellwagen Bank (\texttt{SB01}, 2018--2021).\\[6pt]
+      \textbf{1,101 complete days:} kept only 24 consecutive UTC hours inside one deployment ($u \in \mathbb{R}^{792}$).\\[6pt]
+      \textbf{No imputation:} 220 missing hours preserved so gaps are never mistaken for silence.
+      }
+    \end{minipage}
+  \end{tcolorbox}
+
+  % Compact Data Table (image9.jpg space-saving DATA table!)
+  \begin{tcolorbox}[posterbox=Navy, title={Datasets Summary (External Context Held Out During Mining)}]
+    \centering\normalsize
+    \renewcommand{\arraystretch}{1.28}
+    \begin{tabular}{@{}llll@{}}
+      \toprule
+      \textbf{Source} & \textbf{Span} & \textbf{Key Variables} & \textbf{Role in Project} \\
+      \midrule
+      NOAA SanctSound \texttt{SB01} & 2018--2021 & 33 bands (dB re 1\,$\mu$Pa), 18 deploys & Primary $24\times33$ daily mining \\
+      SanctSound \texttt{SB02} / \texttt{SB03} & 2019--2021 & Concurrent 200--500\,Hz + raw FLACs & 25\,km cross-site verification \\
+      NDBC Buoys 44013 / 44098 & 2018--2021 & Wind speed ($\sin/\cos$ dir.), waves & Post-hoc weather adjustment \\
+      AIS Ships \& Bio Products & 2018--2021 & \texttt{ship\_minutes}, dolphin/cod/whales & Post-hoc clocks \& masking check \\
+      \bottomrule
+    \end{tabular}
+  \end{tcolorbox}
+
+  % Study Area Map (image6.jpg geographic map!)
+  \begin{tcolorbox}[posterbox=Teal, title={Study Area Map: Sanctuary Hydrophones \& NDBC Buoys}]
+    \centering
+    \includegraphics[width=10.4in,height=5.25in,keepaspectratio]{stellwagen_map.png}
+  \end{tcolorbox}
+
+\end{minipage}%
+\hspace{0.45in}%
+% ------------------------- COLUMN 2 (CENTER): METHODS FLOWCHART, DISTANCES, 24H CLOCK -------------------------
+\begin{minipage}[t]{11.6in}
+
+  % Methods Flowchart (image5.jpg TikZ flowchart!)
+  \begin{tcolorbox}[posterbox=Navy, title={Methods Flowchart \& Class Techniques}]
+    \centering
+    \begin{tikzpicture}[
+      node distance=0.45in,
+      box/.style={rectangle, rounded corners=5pt, draw=#1, line width=1.6pt, fill=#1!10,
+                  text width=3.05in, align=center, font=\bfseries\large, minimum height=1.08in},
+      arr/.style={-{Latex[length=3.4mm]}, line width=1.9pt, color=Navy}
+    ]
+      \node[box=Navy] (raw) {1.\ Object Construction\\24h $\times$ 33 Bands\\(1,101 Matrices)};
+      \node[box=Teal, right=0.45in of raw] (rep) {2.\ 3 Representations\\Level $\mid$ Shape $\mid$ Diurnal\\($u \in \mathbb{R}^{792}$)};
+      \node[box=Coral, right=0.45in of rep] (dist) {3.\ Pairwise Distance\\RMS Euclidean \& Cosine\\($\ge$14-day separation)};
+      \node[box=Teal, below=0.52in of raw] (clust) {4.\ PCA, Clustering \& ML\\PCA (76), K-means, GMM,\\DBSCAN, Chronos, LODO};
+      \node[box=Navy, below=0.52in of rep] (knn) {5.\ $k$-NN \& Validation\\Motifs, 10-NN Isolation,\\Past-Only Splits (5$\times$)};
+      \node[box=Crimson, below=0.52in of dist] (ext) {6.\ External \& Audio Join\\Weather, AIS, Animals,\\24-File SB01/SB02 FLAC};
+
+      \draw[arr] (raw) -- (rep);
+      \draw[arr] (rep) -- (dist);
+      \draw[arr] (dist.south) |- ($(knn.north)+(0,0.22)$) -| (clust.north);
+      \draw[arr] (clust) -- (knn);
+      \draw[arr] (knn) -- (ext);
+    \end{tikzpicture}\\[6pt]
+    {\normalsize Distance metric across $n=792$ coordinates: \quad $d(u,v) = \sqrt{\frac{1}{792}\sum_{i=1}^{792}(u_i - v_i)^2}$ \quad (past-only scalers avoid leakage).}
+  \end{tcolorbox}
+
+  % Course Technique 1: Representation & Nearest-Neighbor Agreement + Concrete Pairs
+  \begin{tcolorbox}[posterbox=Coral, title={Result 1: Pairwise Distance \& Representation Choice (10.6\%--23.0\% Match)}]
+    \begin{minipage}[c]{4.4in}
+      \centering
+      \includegraphics[width=4.35in,height=4.55in,keepaspectratio]{five_way_neighbor_agreement.png}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{6.4in}
+      \centering
+      \includegraphics[width=6.35in,height=4.55in,keepaspectratio]{equal_volume_opposites_and_twins.png}
+    \end{minipage}\\[6pt]
+    {\large Level, Shape, and Diurnal-Evolution agree on only \textbf{10.6\%--23.0\%} of rank-1 nearest neighbors: days with identical volume (83.2 vs.\ 83.4\,dB) can have opposite spectral tilt ($-1.18$ vs.\ $+4.17$).}
+  \end{tcolorbox}
+
+  % Course Technique 2: Temporal Decomposition & Ocean Shift-Change Clock
+  \begin{tcolorbox}[posterbox=Teal, title={Result 2: Within-Day Pattern Mining \& Acoustic Masking (3.7$\times$ Drop)}]
+    \begin{minipage}[c]{4.3in}
+      \centering
+      \includegraphics[width=4.25in,height=5.05in,keepaspectratio]{polar_ocean_clock.png}
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{6.5in}
+      \centering
+      \includegraphics[width=6.45in,height=5.05in,keepaspectratio]{ocean_shift_change_clock.png}
+    \end{minipage}\\[6pt]
+    {\large Wind has no 24h cycle (0.67\,m/s), yet summer 200\,Hz jumps \textbf{+10.2\,dB} by day and weekend ships peak \textbf{5h later} across \texttt{SB01/02/03}. Noise-quartile control shows real night dolphins (Q1: 33.7\% vs.\ 19.9\%) plus \textbf{3.7$\times$ masking} (Q4: 9.1\%).}
+  \end{tcolorbox}
+
+\end{minipage}%
+\hspace{0.45in}%
+% ------------------------- COLUMN 3 (RIGHT): PARADOX, ANOMALIES, CROSS-SITE 400HZ, REFS + NOAA LOGO -------------------------
+\begin{minipage}[t]{11.15in}
+
+  % Course Technique 3: Confounder Adjustment & Spring 2020 Pandemic Paradox
+  \begin{tcolorbox}[posterbox=Navy, title={Result 3: Confounder Adjustment: Spring 2020 COVID Paradox}]
+    \centering
+    \includegraphics[width=10.35in,height=3.65in,keepaspectratio]{covid_spring_paradox.png}\\[4pt]
+    {\large Spring 2020 weekend vessels dropped \textbf{27\%} vs.\ 2019 (\textbf{40\%} vs.\ 2021) and 63\,Hz fell \textbf{1.9\,dB}, yet stronger winds (6.62 vs.\ 5.99\,m/s) raised 4\,kHz noise and masked the drop in total decibels.}
+  \end{tcolorbox}
+
+  % Course Technique 4: Clustering Baselines, k-NN Outliers & Past-Only Validation
+  \begin{tcolorbox}[posterbox=Coral, title={Result 4: PCA, Clustering Baselines \& 10-NN Anomaly Archetypes}]
+    \centering
+    \includegraphics[width=10.35in,height=3.95in,keepaspectratio]{four_anomaly_archetypes.png}\\[4pt]
+    {\large
+    \textbf{Four distinct archetypes:} calm 20\,kHz vessel blasts (\textbf{64/64} have AIS ships; LODO AUROC 0.9995), steady 1,678\,Hz roar (\texttt{2019-02-04}), 20\,kHz nights, and Oct 2 (\texttt{SB01\_12} Unverified: 6\,Hz strum + 387\,Hz burst).\\
+    \textbf{Validation \& Baselines:} Past-only isolation ranks hold (Spearman \textbf{0.96--1.00}); daily K-means ($k=2$, sil.\ 0.203), DBSCAN (1 cluster), and Chronos (2.5--5.2\% match) proved uninformative.
+    }
+  \end{tcolorbox}
+
+  % New Discovery: Cross-Site 24-File Raw Audio Verification (Jacob PR #3)
+  \begin{tcolorbox}[posterbox=Crimson, title={Result 5: Multi-Site Raw Audio Proof (25\,km Apart, Same 402\,Hz Tone)}]
+    \centering
+    \includegraphics[width=10.35in,height=3.6in,keepaspectratio]{E2_2021-03-10_SB01_vs_SB02.png}\\[4pt]
+    {\large Top 400\,Hz days came from recorder \texttt{67678214}, yet \texttt{SB02} (\textbf{25\,km east}, different unit) recorded the exact same steady tone within 1\,Hz on \textbf{Mar 10, 2021} (402/402\,Hz, $r=0.41$) and \textbf{Oct 2, 2020} (432/431\,Hz). Sound was in the water.}
+  \end{tcolorbox}
+
+  % Conclusion, Ethics & References WITH NOAA Logo (image9.jpg style!)
+  \begin{tcolorbox}[posterbox=Navy, title={Takeaways, Ethics \& Data Credits}]
+    \begin{minipage}[c]{8.2in}
+      {\normalsize
+      \textbf{Key Lessons:} Representation defines ocean similarity; zero animal detections $\neq$ absence (3.7$\times$ masking); unverified flags (\texttt{SB01\_11}--\texttt{13}) prevent causal overclaiming.\\[4pt]
+      \textbf{Credits \& Refs:} NOAA SanctSound (\texttt{10.25921/saca-sp25}) \& NDBC 44013/44098; Ester et al.\ (KDD '96, DBSCAN); Ansari et al.\ (Chronos). Generative AI assisted code/layout with instructor approval \& verification.
+      }
+    \end{minipage}%
+    \hfill
+    \begin{minipage}[c]{2.2in}
+      \centering
+      \includegraphics[height=1.45in,keepaspectratio]{noaa_logo.png}
+    \end{minipage}
+  \end{tcolorbox}
+
+\end{minipage}
+
+\vspace*{\fill}
+
+% ================= BOTTOM OCEAN WAVE & SONAR SEAM BORDER =================
+\noindent\begin{tikzpicture}[x=1in,y=1in]
+  \draw[Teal, line width=2.5pt, smooth, samples=160, domain=0.05:34.95]
+    plot (\x, {0.20 + 0.03*sin(deg(\x*1.6))});
+  \fill[Coral] (0,0.085) rectangle (35.0,0.13);
+  \fill[Navy] (0,0.00) rectangle (35.0,0.065);
+\end{tikzpicture}
+
+\end{document}
