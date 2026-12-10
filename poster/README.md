@@ -15,11 +15,6 @@
 
 ![Krillion Dive White](previews/krillion_dive_white.png)
 
-## Krillion Dive
-`designs/krillion_dive/`
-
-![Krillion Dive](previews/krillion_dive.png)
-
 ## Working on a design (point your agent at this folder)
 
 Edit `designs/<name>/build.py` (layout, text and styling), then run `sh designs/<name>/make.sh` and
