@@ -2,6 +2,13 @@
 
 ![Krillion White Tide Blue](previews/krillion_white_tide_blue.png)
 
+## Krillion White Tide Clear
+
+Same as Blue, but section 03 has plainer wording, no caption and taller heatmaps. Its overrides are in
+`themes/krillion_white_tide_clear.py`. Build with `sh poster/make.sh krillion_white_tide_clear`.
+
+![Krillion White Tide Clear](previews/krillion_white_tide_clear.png)
+
 ## Edit text
 
 All words and numbers are in `content.py`. Changing text inside a chart (`CHART`) redraws the charts, which

@@ -45,10 +45,12 @@ def img(name, cx, cy, size):
 
 
 def page(t):
-    charts = '../../charts/' + plots.ensure(t).name
+    vars(T).update(t.get('text', {}))  # a design may replace strings from content.py
+    sizes = {**plots.SIZES, **t.get('sizes', {})}  # and resize charts
+    charts = '../../charts/' + plots.ensure(t, sizes).name
 
     def chart(file, size_key, alt, extra=''):
-        w, h = plots.SIZES[size_key]
+        w, h = sizes[size_key]
         return f'<img src="{charts}/{file}.png" style="width:{w}px;height:{h}px;display:block{extra}" alt="{alt}">'
 
     def box(n, title, inner, cls=''):
@@ -69,7 +71,7 @@ def page(t):
     b3 = box(3, T.H3, f'''
 <p>{T.HEAT_TEXT}</p>
 {chart('heatmaps', 'heat', T.HEAT_ALT, ';margin:2px 0')}
-<p class="cap">{T.HEAT_NOTE}</p>''')
+{f'<p class="cap">{T.HEAT_NOTE}</p>' if T.HEAT_NOTE else ''}''')
 
     # method diagram: input/output, then one color per way
     colors = list(zip(t['flow_fill'], t['flow_line']))

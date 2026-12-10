@@ -25,13 +25,13 @@ def rgb(color):
     return [int(color[i:i + 2], 16) for i in (1, 3, 5)]
 
 
-def ensure(t):
+def ensure(t, sizes=SIZES):
     c = {k: t[k] for k in ('ink', 'axis', 'gold', 'marker', 'sb01', 'sb02')}
     c['spectrum'] = tuple(t['s7'][k] for k in ('sb01', 'sb02', 'gold'))  # section 07 is on a dark background
-    key = hashlib.sha1(repr((sorted(c.items()), sorted(SIZES.items()), sorted(content.CHART.items()))).encode()).hexdigest()[:8]
+    key = hashlib.sha1(repr((sorted(c.items()), sorted(sizes.items()), sorted(content.CHART.items()))).encode()).hexdigest()[:8]
     out = ROOT / 'charts' / key
     if not all((out / f'{n}.png').exists() for n in ('heatmaps', 'vessel', 'rarity', 'spectrum')):
-        draw(c, SIZES, out)
+        draw(c, sizes, out)
     return out
 
 
@@ -74,6 +74,8 @@ def draw(c, sizes, out):
     axes[0].set_yticks([freqs.index(v) for v in (13, 80, 500, 3150, 20000)], ['13', '80', '500', '3150', '20000'])
     axes[0].set_ylabel(L['heat_y'])
     cb = f.colorbar(im, ax=axes, pad=.015, aspect=14); cb.set_label(L['heat_bar'])
+    if sizes['heat'][1] > SIZES['heat'][1]:  # a taller chart has room for more ticks
+        cb.set_ticks(range(65, 106, 10))
     save(f, 'heatmaps.png')
 
     # 06 vessel clock
