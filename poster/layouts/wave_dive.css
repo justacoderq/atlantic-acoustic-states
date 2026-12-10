@@ -1,0 +1,11 @@
+/* applied after wave.css: the Dive layout's box shape, spacing and border */
+.box{border-width:4px;box-shadow:none;border-radius:28px;padding:14px 28px}
+.num{left:24px;top:20px}
+h2{font-size:62px;margin:0 0 10px 96px}
+.box p{line-height:1.17}
+.two h2{height:96px;margin-bottom:6px} .two .num{top:24px}
+.q li{margin-top:24px}
+.eth li{font-size:31px;line-height:1.2;margin-bottom:20px}
+.two .cap{font-size:26px}
+.h7{position:absolute;margin:0;height:90px;font-size:80px}
+footer{left:0;top:2224px;height:80px;padding:0 80px}
