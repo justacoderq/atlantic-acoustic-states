@@ -10,6 +10,11 @@
 
 ![Krillion Deep Wave](previews/krillion_wave_dark.png)
 
+## Krillion Night Wave
+`designs/krillion_night_wave/`
+
+![Krillion Night Wave](previews/krillion_night_wave.png)
+
 ## Krillion Dive White
 `designs/krillion_dive_white/`
 
