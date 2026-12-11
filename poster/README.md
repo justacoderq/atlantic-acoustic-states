@@ -17,6 +17,11 @@ wording. Layout and text overrides are in `themes/krillion_white_tide_roomy.py`.
 
 ![Krillion White Tide Roomy](previews/krillion_white_tide_roomy.png)
 
+## Krillion White Tide Final
+`themes/krillion_white_tide_final.py`
+
+![Krillion White Tide Final](previews/krillion_white_tide_final.png)
+
 ## Edit text
 
 All words and numbers are in `content.py`. Changing text inside a chart (`CHART`) redraws the charts, which
