@@ -9,6 +9,8 @@ h1{order:-1;margin:0 0 2px}
 /* keep the first bullet clear of the blue band */
 #b9 .eth{margin-top:10px;gap:2px 56px}
 #b9 .eth li{line-height:1.16}
+/* smaller listen box, still pinned to the right edge */
+.listen{transform:scale(.85);transform-origin:right center}
 '''
 
 theme = dict(
